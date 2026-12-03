@@ -99,7 +99,7 @@ _What Renfe should do, and the expected impact._
 
 - **AVLO MAD–BCN exit.** Wikipedia gives 2025-09-08 as AVLO's last day on Madrid–Barcelona (stored as `exit_date` in `mart.bridge_operator_corridor_entry`). CNMC ds24410 still publishes an AVLO MAD–BCN price for **2025-10** (EUR 49.07) and nothing after. Either a few AVLO trains ran into October, or the CNMC captured sales of trains already scheduled. The exit is kept at 2025-09-08; October 2025 AVLO prices are read with care.
 - **AVLO on MAD–VLC and MAD–ALC.** CNMC has AVLO prices from 2022-11 (VLC) and 2023-03 (ALC), but these entries are not in the bridge table (no agreed date yet), so Q5/Q7 do not tag them.
-- **Iryo on MAD–ALC in MERITS** shows only 1.5 % of trains (Aug–Dec 2026), while CNMC gives Iryo a much larger share of passengers. To be checked in the MERITS extract.
+- **Iryo on MAD–ALC** is marginal: 1.5 % of MERITS trains (Aug–Dec 2026) and 4.0 % of CNMC passengers (last 4Q). Ouigo is the real competitor there (31.5 %).
 
 ## Limitations
 - _e.g. the price data is from 2019 only, which is before Ouigo and Iryo entered the market_
