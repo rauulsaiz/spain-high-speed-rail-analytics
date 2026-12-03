@@ -33,6 +33,33 @@ Caveat: each Kaggle row is one class/fare offer recorded at its own instant (no 
 
 ---
 
+## Key figures: the market after liberalisation (Q5–Q8)
+
+Sources: CNMC (`fact_corridor_quarter`, `fact_corridor_revenue_quarter`, `fact_price_month`), MERITS timetables Aug–Dec 2026 (`fact_service`). Entry dates: `mart.bridge_operator_corridor_entry`. "Last 4Q" = 2025T3–2026T2.
+
+**Q5 Market share** (`q5_market_share.sql`, passengers)
+- MAD–BCN, last 4Q: Renfe **59.6 %** · Iryo 23.5 % · Ouigo 16.8 %. Renfe share by year: 79 % (2021, Ouigo + AVLO) → 72 % (2022) → 58 % (2023, + Iryo) → 60 % (2024–2026).
+- MAD–BCN market +62 % vs 2019; Renfe passengers −3 %.
+- Renfe share, last 4Q: VLC 52.2 % · BCN 59.6 % · SVQ 64.1 % · ALC 64.6 % · AGP 68.3 %. Market growth vs 2019: ALC +146 %, VLC +126 %, AGP +55 %, SVQ +51 %.
+
+**Q6 Load factor** (`q6_load_factor.sql`, passenger-km / seat-km, last 4Q vs 2019)
+- MAD–BCN: Renfe 79.0 % (2019: 78.3 %) · Ouigo **88.0 %** · Iryo 68.6 %.
+- Renfe falls on VLC (77.5 → 70.6 %) and ALC (76.6 → 67.5 %); Iryo is at 62–69 % on every corridor.
+
+**Q7 Prices vs Renfe 2019 and revenue per passenger-km** (`q7_revenue_index.sql`, Apr–Sep, VAT included)
+- Renfe 2019 base (AVE Turista Promo, CNMC method): MAD–BCN EUR 78.96 · SVQ 52.29 · VLC 43.09.
+- MAD–BCN index (2019 = 100), 2023 → 2025 → 2026 (Apr–Jun): AVE 82 → 92 → 91 · AVLO 56 → 65 → – · Iryo 55 → 76 → 79 · Ouigo 51 → 65 → 67 · market 67 → 81 → 84.
+- MAD–SVQ 2025: AVE 96, Iryo 82, AVLO 73, Ouigo 64. MAD–VLC 2025: AVE 84, Iryo 64, AVLO 56, Ouigo 55.
+- Málaga and Alicante (no 2019 base), 2025 EUR: AGP AVE 49.70 / Ouigo 34.67; ALC AVE 41.48 / Ouigo 29.66.
+- Revenue per passenger-km (2019 = 100): MAD–BCN 72 (2021) → **62 (2023)** → 75 (2025) → 73 (H1 2026). 2025: SVQ 77, AGP 73, ALC 69, VLC 60.
+
+**Q8 Seat supply by time band** (`q8_supply_gaps.sql`, MERITS, seats per day weighted by estimated seats per train)
+- MAD–BCN, both directions, ~42,000 seats/day: Renfe 54 % · Iryo 29 % · Ouigo 16 %.
+- Renfe share by band: <09h 55 % · 09–13h 51 % · 14–16h **64 %** · 17–19h 59 % · 20h+ **29 %** (Ouigo 56 % of the late seats).
+- Seat share vs train share on MAD–BCN: Ouigo 16.3 % vs 11.9 %, Renfe 54.4 % vs 58.6 %.
+
+---
+
 ## Finding 1: _title_
 
 **Finding**
@@ -71,7 +98,8 @@ _What Renfe should do, and the expected impact._
 ## Data notes
 
 - **AVLO MAD–BCN exit.** Wikipedia gives 2025-09-08 as AVLO's last day on Madrid–Barcelona (stored as `exit_date` in `mart.bridge_operator_corridor_entry`). CNMC ds24410 still publishes an AVLO MAD–BCN price for **2025-10** (EUR 49.07) and nothing after. Either a few AVLO trains ran into October, or the CNMC captured sales of trains already scheduled. The exit is kept at 2025-09-08; October 2025 AVLO prices are read with care.
-- **AVLO on MAD–VLC and MAD–ALC.** CNMC has AVLO prices from 2022-11 (VLC) and 2023-03 (ALC), but these entries are not in the bridge table (no agreed date yet).
+- **AVLO on MAD–VLC and MAD–ALC.** CNMC has AVLO prices from 2022-11 (VLC) and 2023-03 (ALC), but these entries are not in the bridge table (no agreed date yet), so Q5/Q7 do not tag them.
+- **Iryo on MAD–ALC in MERITS** shows only 1.5 % of trains (Aug–Dec 2026), while CNMC gives Iryo a much larger share of passengers. To be checked in the MERITS extract.
 
 ## Limitations
 - _e.g. the price data is from 2019 only, which is before Ouigo and Iryo entered the market_
