@@ -24,7 +24,7 @@ INSERT INTO mart.dim_operator (operator_code, operator_name, company, parent_com
     ('RENFE_AVE',  'Renfe AVE',  'Renfe Viajeros', 'Grupo Renfe (Spanish State)',          'brand',   'premium',               NULL),
     ('RENFE_AVLO', 'Renfe AVLO', 'Renfe Viajeros', 'Grupo Renfe (Spanish State)',          'brand',   'low cost',              '2021-06-23'),
     ('IRYO',       'Iryo',       'ILSA',           'Trenitalia (FS) / Air Nostrum',        'company', 'premium-mid',           '2022-11-25'),
-    ('OUIGO',      'Ouigo',      'OUIGO España',   'SNCF Voyageurs',                       'company', 'low cost',              '2021-05-10'),
+    ('OUIGO',      'Ouigo',      'OUIGO España',   'SNCF Voyageurs',                       'company', 'low cost',              '2021-05-11'),
     ('TOTAL',      'Market total','-',             '-',                                    'total',   NULL,                    NULL);
 
 SELECT staging.log('dim_operator', 'rows', count(*)) FROM mart.dim_operator;

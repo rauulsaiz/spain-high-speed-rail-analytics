@@ -6,7 +6,7 @@
 -- Output:  empty mart schema
 -- =============================================================================
 
-DROP TABLE IF EXISTS mart.fact_service, mart.fact_price_month, mart.fact_corridor_revenue_quarter,
+DROP TABLE IF EXISTS mart.bridge_operator_corridor_entry, mart.fact_service, mart.fact_price_month, mart.fact_corridor_revenue_quarter,
                      mart.fact_corridor_quarter, mart.fact_ticket_price CASCADE;
 DROP TABLE IF EXISTS mart.dim_fare, mart.dim_class, mart.dim_train_type, mart.dim_operator,
                      mart.dim_corridor, mart.dim_date CASCADE;
