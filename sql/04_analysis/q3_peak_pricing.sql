@@ -4,10 +4,12 @@
 -- Answer:  On MAD-BCN the 09-13h band is the dearest (index 108) and the
 --          17-19h band follows (105), while trains after 20h are 14 % below the
 --          median; by weekday Sunday, Friday and Monday run 4-6 % above and
---          Saturday 5 % below.
+--          Saturday 5 % below. Excluding Semana Santa 2019 changes nothing
+--          (largest move: Sunday 105.7 -> 105.8).
 -- Scope:   Kaggle 2019, direct AVE, Turista Promo, MAD-BCN / MAD-SVQ / MAD-VLC.
 --          Median price per time band x day of week of departure, indexed to
---          the corridor median (= 100). Holidays (fixed national) excluded.
+--          the corridor median (= 100). Fixed national holidays and Semana Santa
+--          2019 (18-22 April, dim_date.is_easter) excluded.
 -- Output:  view mart.v_q3_peak_pricing
 -- =============================================================================
 
@@ -30,6 +32,7 @@ WITH base AS (
       AND k.seat_class = 'Turista' AND k.class_restriction = ''
       AND x.fare = 'Promo'
       AND NOT d.is_holiday
+      AND NOT d.is_easter
 ),
 corr AS (
     SELECT corridor_key, percentile_cont(0.5) WITHIN GROUP (ORDER BY price_eur) AS corridor_median
