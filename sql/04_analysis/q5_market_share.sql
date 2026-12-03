@@ -11,13 +11,18 @@
 --          Each quarter is tagged with the entrants already present (from
 --          mart.bridge_operator_corridor_entry): an entrant counts from the
 --          quarter of its entry date; 'pre_liberalisation' = before the first one.
+--          operator_group: Iryo on MAD-ALC is shown as 'OTHERS' (4 % of
+--          passengers); it stays in totals and shares.
 -- Output:  view mart.v_q5_market_share
 -- =============================================================================
 
 CREATE OR REPLACE VIEW mart.v_q5_market_share AS
 WITH q AS (
     SELECT c.corridor_key, c.corridor_sk, d.date AS quarter_start, d.quarter_label,
-           o.operator_code, f.passengers, f.passenger_km,
+           o.operator_code,
+       CASE WHEN c.corridor_key = 'MAD-ALC' AND o.operator_code = 'IRYO' THEN 'OTHERS'
+            ELSE o.operator_code END AS operator_group,   -- Iryo on MAD-ALC is marginal (findings.md)
+           f.passengers, f.passenger_km,
            sum(f.passengers) OVER (PARTITION BY c.corridor_key, d.date) AS corridor_passengers
     FROM mart.fact_corridor_quarter f
     JOIN mart.dim_date     d ON d.date_key = f.quarter_date_key
@@ -35,7 +40,7 @@ phase AS (
                     'pre_liberalisation') AS entrants_present
     FROM q
 )
-SELECT q.corridor_key, q.quarter_start, q.quarter_label, q.operator_code,
+SELECT q.corridor_key, q.quarter_start, q.quarter_label, q.operator_code, q.operator_group,
        p.entrants_present,
        q.passengers, q.corridor_passengers,
        round(100 * q.passengers / nullif(q.corridor_passengers, 0), 1) AS share_pct
@@ -61,12 +66,12 @@ SELECT v.corridor_key,
 FROM mart.v_q5_market_share v CROSS JOIN last_q l JOIN first_entry f USING (corridor_key)
 GROUP BY v.corridor_key ORDER BY 1;
 
--- Key figures 2: MAD-BCN share by operator in the last 4 quarters
-SELECT operator_code, round(100 * sum(passengers) / sum(sum(passengers)) OVER (), 1) AS share_pct
+-- Key figures 2: share by operator group in the last 4 quarters (MAD-BCN, MAD-ALC)
+SELECT corridor_key, operator_group, round(100 * sum(passengers) / sum(sum(passengers)) OVER (PARTITION BY corridor_key), 1) AS share_pct
 FROM mart.v_q5_market_share
-WHERE corridor_key = 'MAD-BCN'
+WHERE corridor_key IN ('MAD-BCN', 'MAD-ALC')
   AND quarter_start > (SELECT max(quarter_start) FROM mart.v_q5_market_share) - interval '1 year'
-GROUP BY 1 ORDER BY 2 DESC;
+GROUP BY 1, 2 ORDER BY 1, 3 DESC;
 
 -- Key figures 3: MAD-BCN Renfe share per year and phase
 SELECT extract(year FROM quarter_start) AS year, min(entrants_present) AS entrants,

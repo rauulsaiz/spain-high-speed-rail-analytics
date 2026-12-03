@@ -17,7 +17,8 @@
 --   CNMC: monthly basic-ticket price per brand.
 --   Both: April-September only, both directions, VAT included (no adjustment).
 --   Routes with a 2019 base: MAD-BCN, MAD-SVQ, MAD-VLC. Malaga and Alicante:
---     CNMC 2023+ evolution only, no index.
+--     CNMC 2023+ evolution only, no index. Iryo on MAD-ALC is grouped as
+--     'OTHERS' (marginal operator, see findings.md).
 --   Revenue per passenger-km: CNMC revenue (all operators) / passenger-km (all
 --     operators), per corridor and year, 2018+, 2019 = 100. Years are tagged
 --     with the entrants present (mart.bridge_operator_corridor_entry).
@@ -49,16 +50,19 @@ pm  AS (SELECT pv.corridor_key, d.month_start, avg(pv.p) AS p
         FROM pv JOIN mart.dim_date d ON d.date_key = pv.departure_date_key GROUP BY 1, 2),
 base AS (SELECT corridor_key, avg(p) AS renfe_2019, count(*) AS n_months FROM pm GROUP BY 1),
 cnmc AS (
-    SELECT c.corridor_key, o.operator_code, d.year,
+    SELECT c.corridor_key, o.operator_code,
+       CASE WHEN c.corridor_key = 'MAD-ALC' AND o.operator_code = 'IRYO' THEN 'OTHERS'
+            ELSE o.operator_code END AS operator_group,   -- Iryo on MAD-ALC is marginal (findings.md)
+           d.year,
            avg(f.avg_price_eur) AS price, count(*) AS n_months
     FROM mart.fact_price_month f
     JOIN mart.dim_date     d ON d.date_key = f.month_date_key
     JOIN mart.dim_corridor c USING (corridor_sk)
     JOIN mart.dim_operator o USING (operator_sk)
     WHERE d.month BETWEEN 4 AND 9
-    GROUP BY 1, 2, 3
+    GROUP BY 1, 2, 3, 4
 )
-SELECT n.corridor_key, n.operator_code, n.year, n.n_months,
+SELECT n.corridor_key, n.operator_code, n.operator_group, n.year, n.n_months,
        round(n.price, 2) AS avg_price_apr_sep,
        round(b.renfe_2019, 2) AS renfe_2019_apr_sep,
        round(100 * n.price / b.renfe_2019, 1) AS index_vs_renfe_2019   -- NULL for AGP / ALC
@@ -105,7 +109,8 @@ GROUP BY 1, 2, 3 ORDER BY 1, 3;
 SELECT corridor_key, year, max(n_months) AS months,
        max(avg_price_apr_sep) FILTER (WHERE operator_code = 'RENFE_AVE')  AS ave,
        max(avg_price_apr_sep) FILTER (WHERE operator_code = 'RENFE_AVLO') AS avlo,
-       max(avg_price_apr_sep) FILTER (WHERE operator_code = 'IRYO')       AS iryo,
+       max(avg_price_apr_sep) FILTER (WHERE operator_group = 'IRYO')      AS iryo,
+       max(avg_price_apr_sep) FILTER (WHERE operator_group = 'OTHERS')    AS others,
        max(avg_price_apr_sep) FILTER (WHERE operator_code = 'OUIGO')      AS ouigo,
        max(avg_price_apr_sep) FILTER (WHERE operator_code = 'TOTAL')      AS total
 FROM mart.v_q7_price_index WHERE renfe_2019_apr_sep IS NULL
