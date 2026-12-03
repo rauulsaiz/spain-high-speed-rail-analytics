@@ -173,15 +173,17 @@ No duplicates and no nulls in key columns.
 ### "Ouigo" `20260820_020221_Ouigo.zip` — MERITS, not GTFS
 - Contents: UIC MERITS EDIFACT files (`TSDUPD` stations, `SKDUPD` timetables, 11 parts, about 650 MB), plus `report.html`. Validity is 2026-08-10 → 2026-12-12.
 - It is a **pan-European** timetable: 55,128 stations, 986 of them in Spain. 17,872 trains call in Spain.
-- Company codes, identified by matching train numbers against the GTFS:
+- Company codes, matched against the GTFS train numbers and **confirmed in the ERA Organisation Codes register** (see Decisions, 9b):
 
-| Code | Trains in ES | MAD–BCN trains | Match | Likely operator |
+| Code | Trains in ES | MAD–BCN trains | Match with GTFS | Registered company |
 |---|---|---|---|---|
-| 1171 | 2,227 | 86 | 96 % Renfe GTFS | **Renfe** (AVE/LD) |
-| 3780 | 61 | 21 | 100 % Ouigo GTFS | **Ouigo** |
-| 3860 | 79 | 33 | none | **Iryo** (to confirm) |
-| 5220 / 5187 | 14,271 / 1,144 | 0 | ~5 % Renfe | Renfe regional/commuter (to confirm) |
-| 1187 | 86 | 0 | none | SNCF (France–Spain) (to confirm) |
+| 1171 | 2,227 | 86 | 96 % Renfe GTFS | **Renfe Viajeros S.M.E., S.A.** |
+| 3780 | 61 | 21 | 100 % Ouigo GTFS | **OUIGO España S.A.U.** |
+| 3860 | 79 | 33 | none | **Intermodalidad de Levante S.A. (ILSA / Iryo)** |
+| 5220 | 14,271 | 0 | ~5 % (coincidence) | Ferrocarrils de la Generalitat de Catalunya (FGC) |
+| 5187 | 1,144 | 0 | ~5 % (coincidence) | Euskotren |
+| 1187 | 86 | 0 | none | SNCF Voyageurs (France) |
+| 1094 | 4 | 0 | none | CP – Comboios de Portugal |
 
 - **MAD–BCN on a Tuesday in Sep–Oct 2026: 99–103 trains in total** = Renfe 62–65 + Iryo 26–28 + Ouigo 10.
   - Renfe trains drop out after 2026-11-03, when their part of the file ends.
@@ -197,7 +199,7 @@ No duplicates and no nulls in key columns.
 
 ## Corridor mapping
 
-`data/reference/corridor_mapping.csv` holds the proposal, marked `status = provisional`. It has one row per directed Kaggle route (62), plus the CNMC corridors that have no Kaggle route.
+`data/reference/corridor_mapping.csv` holds the mapping, now marked `status = confirmed` (see Decisions, 4–5). It has one row per directed Kaggle route (62), plus the CNMC corridors that have no Kaggle route.
 
 The header was extended from the skeleton:
 
@@ -235,3 +237,139 @@ MAD-BCN,MAD>BCN,MADRID-BARCELONA,Madrid-Barcelona,Madrid-Barcelona,007160000|007
 8. **No Iryo GTFS** in the National Access Point (NAP) download. Is a separate Iryo feed available, or is MERITS the only source?
 9. **Renfe GTFS AVLO:** the feed has 24 AVLO routes but none on Madrid–Barcelona in Dec 2026–Jan 2027. Was AVLO withdrawn from this corridor? Check against the CNMC `Renfe-AVLO` price series, which shows whether prices continue to 2026.
 10. **`meta` JSON (2020):** worth parsing? It gives every class/fare price per train in a single row, which is cleaner for Q2 than separate rows.
+
+---
+
+## Decisions (2026-12-03, after the EDA)
+
+These decisions are implemented in `sql/02_staging`. Every step logs its counts in `staging.etl_log`.
+
+| # | Decision | Status / evidence |
+|---|---|---|
+| 1 | **Zenodo is dropped.** | 100 % of its distinct rows are in Kaggle (see 2). |
+| 2 | **Price baseline = Kaggle, Apr–Dec 2019, after removing exact duplicates** (all columns except `id`, keeping the lowest `id`). **2020 is excluded** (COVID, changing scraper scope). | Done. See the results table below. |
+| 3 | **Booking curve (Q1) capped at 60 days** ahead. | No filter needed: in the 2019 baseline the maximum is 59.8 days. |
+| 4 | **CNMC corridors** include trips between any pair of municipalities in the corridor (CNMC passengers methodology note), so mapping intermediate cities to their corridor is correct. **Route-level prices (Q7) are compared only on the 5 end-to-end routes**: Madrid–Barcelona, –Valencia, –Sevilla, –Málaga, –Alicante (`is_endpoint_route`). | Mapping set to `confirmed` (62 / 62 rows). |
+| 5 | **Tarragona:** `vehicle_type` starting with AVE or AV → Camp de Tarragona (`007104104`); anything else → Tarragona (`007171500`). | In `stg_ticket_prices`. No Tarragona route exists in the 2019 baseline, so it has no effect yet. |
+| 6 | **Competition scope = the 5 LD AV corridors** (`is_ld_av_corridor`). Toledo, Segovia, Valladolid and Ciudad Real (mostly Avant) appear only in Q1–Q4. | The 2019 baseline has 10 routes: MAD↔BCN, SVQ and VLC (endpoints), plus MAD↔PON and MAD↔GRX (Granada, Oct–Dec only). |
+| 7 | **Q7.** Main measure: CNMC average price by operator (`ds_24409` / `ds_24410`) against Renfe Kaggle 2019, on the end-to-end routes, same months (Apr–Dec). The CNMC criteria are replicated on Kaggle (definition below). Complement: corridor revenue per passenger-km since 2018 (revenue starts in 2018T1), indexed to 2019 = 100. | Definition below. **Kaggle 2019 covers only 3 of the 5 routes**: Málaga and Alicante appear only in 2020. |
+| 8 | **AVLO on Madrid–Barcelona:** the `Renfe-AVLO` series in `ds_24410` stops after **October 2025** (last value 49.07 €). In `ds_24409` the last quarter is 2025T4. On the other four routes it continues to 2026-06. | Finding for the story (logged as `avlo_mad_bcn_last_month_yyyymm = 202510`). |
+| 9 | **MERITS.** a) licence, b) company codes, c) extractor, d) validation. | See below. |
+| 10 | Corridor mapping status → `confirmed`. | Done. |
+
+### Answers to the open questions
+
+| # | Answer |
+|---|---|
+| 1 | Yes. A corridor includes every OD pair inside it, so the mapping of intermediate cities stands. Route prices are compared end to end only (decision 4). |
+| 2 | Confirmed in the ERA Organisation Codes register (teleref.era.europa.eu, downloaded 2026-12-03): **1171 = Renfe Viajeros**, **3860 = ILSA (Iryo)**, **3780 = OUIGO España**, 5220 = FGC, 5187 = Euskotren, 1187 = SNCF Voyageurs, 1094 = CP. Two earlier guesses were wrong: 5220 and 5187 are FGC and Euskotren, **not Renfe regional**. |
+| 3 | **Yes: Kaggle 2019 is Zenodo uploaded twice.** In the Zenodo window (scrapes up to 2019-08-22 19:06:26, 8 routes), Kaggle has 15,342,708 rows = exactly 2 × 7,671,354 (Zenodo's row count). It has 7,659,524 distinct rows = exactly Zenodo's distinct count. |
+| 4 | Decided by `vehicle_type` (decision 5). |
+| 5 | Yes, capped at 60 days. With 2020 excluded, the asymmetry disappears anyway. |
+| 6 | Closed, no action: `Básica` and `YOVOY` exist only in 2020, which is excluded. Fare families use the 2019 fares only: Promo (Promo, Promo +), Flexible (Flexible, Individual-Flexible, Doble Familiar-Flexible), Adulto ida, Other. |
+| 7 | Decided (decision 7). |
+| 8 | MERITS is the only source of Iryo timetables. Anything missing is declared as a limitation. |
+| 9 | Yes, confirmed by the CNMC price series (decision 8). |
+| 10 | Closed, no action: `meta` is only filled in 2020, which is excluded. |
+
+### Kaggle 2019 baseline: results (`staging.stg_ticket_prices`)
+
+| Step | Rows |
+|---|---|
+| `raw.kaggle_trips` (full file) | 38,753,060 |
+| Scraped in 2019 and departing Apr–Dec 2019 | 15,767,787 |
+| After removing exact duplicates | 8,084,603 (7,683,184 removed, 48.7 %) |
+| − observations after departure (negative lead time) | 13,737 |
+| − price = 0 | 50 |
+| **`staging.stg_ticket_prices`** | **8,070,816** |
+
+- **Scrapes:** 2019-04-11 → 2019-11-12, covering 10 routes. Every route is mapped.
+- **Availability:** a price is available on 92.7 % of rows; 0.4 % are "no offer" rows (class and fare null).
+- **Scrape coverage is uneven over the year.** On the end-to-end routes, scrapes per departure month:
+
+  | Months | Scrape days per month |
+  |---|---|
+  | May–Jun | 50–63 |
+  | Apr, Jul | ~19–35 |
+  | Aug–Sep | 15–18 |
+  | Nov–Dec | 8–9 |
+  | Oct | 2 |
+
+### Q7: replicating the CNMC price definition on Kaggle 2019
+
+**CNMC methodology** (*Metodología para la determinación de los precios medios trimestrales en el transporte ferroviario de viajeros*, data.cnmc.es, 2025-10):
+- Since October 2022, CNMC captures daily, from each operator's website, the price of the **basic ticket ("billete básico")**.
+- Prices are taken for travel **from the next day up to 40 days ahead**, on the 5 point-to-point routes, in both directions.
+- Excluded: intermediaries, promo-code discounts and paid extras.
+
+The averaging works in steps:
+1. For each purchase day c, travel day v and company/ticket type e, average over the departures h with a price: P(c,v,e) = mean_h P(h,c,v,e).
+2. Per travel day: P(v,e) = (1/40) Σ_{i=1..40} P(v−i, v, e).
+3. Monthly and quarterly values are the mean of P(v,e) over the days of the period. "Total" is the same calculation without separating companies.
+
+**Replication on Kaggle 2019** (to be implemented in `sql/04_analysis/q7_revenue_index.sql`):
+
+| CNMC element | Kaggle 2019 equivalent |
+|---|---|
+| Company / brand | Renfe; direct AVE trains (`train_type IN ('AVE', 'AVE-TGV')`, no connections). This is the precursor of `Renfe-AVE`. AVLO did not exist in 2019. |
+| Basic ticket | `seat_class = 'Turista'`, `fare = 'Promo'` (Renfe's base fare in 2019, before the 2020 rename to "Básico"), `is_available` |
+| Lead time | `days_ahead_calendar` between 1 and 40 (travel date − purchase date) |
+| P(c,v,e) | Several scrapes per day per train → average per train and purchase day first, then over trains |
+| P(v,e) | Mean over the purchase days **available** (CNMC divides by 40; Kaggle does not have every day) |
+| Period | Monthly mean over travel days; same months Apr–Dec for 2019 and for the CNMC years |
+| Routes | MAD↔BCN, MAD↔SVQ, MAD↔VLC, both directions. **No 2019 baseline for Málaga or Alicante.** |
+
+Main known biases:
+- CNMC prices are **without VAT** in the quarterly report, while Kaggle prices are what renfe.com showed (VAT included). To be checked: the price note does not say.
+- "Promo" in 2019 is not exactly the same product as "Básico" in 2022+.
+
+### MERITS (decision 9)
+
+**a) Licence.**
+- The MERITS zip (`20260820_020221_Ouigo.zip`) contains no licence file.
+- `licences_and_sources.txt` exists only in the two Ouigo GTFS zips. It is a generic MERITS notice about third-party feeds converted into MERITS: Euskotren under CC BY 4.0, plus FGC, Elron, Vivi, EAV, and Stena Line (custom licence: attribution, redistribution under the same terms). **It says nothing about Renfe, Iryo or Ouigo data.**
+- So the applicable terms are those of the NAP download (nap.transportes.gob.es).
+- Consequence: raw files stay out of git (as they already are). Only derived aggregates are published, with the source cited.
+- This also shows that the "Ouigo GTFS" feeds were generated from MERITS.
+
+**b) Company codes:** confirmed in the ERA register (open question 2 above).
+
+**c) Extractor:** `scripts/merits_to_csv.py` → `data/processed/merits_services.csv` (git-ignored).
+- 1,091,603 MERITS train records were read; **417 services** were kept on the 5 end-to-end routes.
+- Columns: operator, origin, destination, departure time and running days (validity + day bitmap), plus the train number as an identifier.
+- `staging.stg_merits_services` expands it to 26,544 train-days, 2026-08-13 → 2026-12-12.
+
+**d) Validation against CNMC seats.**
+- Inputs:
+  - trains on a typical Tuesday (**2026-10-13**) from MERITS;
+  - CNMC seats offered by operator in the latest comparable quarters (2025T4, same quarter one year earlier, and 2026T2, the latest published). MERITS covers 2026T3–T4, which CNMC has not published yet.
+
+| Corridor | Trains on the Tuesday (Renfe / Iryo / Ouigo) | Train share | CNMC seat share 2025T4 | CNMC seat share 2026T2 |
+|---|---|---|---|---|
+| MAD-BCN | 65 / 28 / 10 | 63 / 27 / 10 % | 53 / 28 / 18 % | 54 / 30 / 16 % |
+| MAD-SVQ | 36 / 14 / 6 | 64 / 25 / 11 % | 57 / 24 / 19 % | 62 / 22 / 15 % |
+| MAD-VLC | 33 / 12 / 8 | 62 / 23 / 15 % | 53 / 27 / 20 % | 53 / 29 / 18 % |
+| MAD-AGP | 23 / 8 / 5 | 64 / 22 / 14 % | 64 / 21 / 15 % | 69 / 18 / 14 % |
+| MAD-ALC | 31 / 0 / 6 | 84 / 0 / 16 % | 67 / 3 / 30 % | 74 / 3 / 24 % |
+
+- **Coherent.** Renfe and Iryo shares match within about ±10 points.
+- Ouigo's seat share is consistently about twice its train share, as expected from its double-deck trains. Implied seats per train-day: Ouigo ~550–740 against ~300–500 for Renfe and Iryo.
+- Two consequences for Q8:
+  - **frequency is not capacity**, so Q8 should weight trains by seats per train where shares are compared;
+  - Iryo runs no Madrid–Alicante train on that Tuesday, though CNMC reports 3 % of seats (≈ 0.03 M per quarter), so Iryo likely runs it on some days only.
+- On the same Tuesday the Renfe GTFS has 58 Madrid–Barcelona trains (2026-12-15) against 65 in MERITS (2026-10-13). The difference is seasonal or due to different dates; both are Renfe AVE.
+
+### Staging tables
+
+| Table | Rows | Grain |
+|---|---|---|
+| `staging.stg_corridor_mapping` | 62 | directed Kaggle route |
+| `staging.stg_ticket_prices` | 8,070,816 | price observation (train × class × fare × scrape), 2019 |
+| `staging.stg_cnmc_operator_quarter` | 342 | corridor × operator × quarter (passengers, pkm, seats, seat-km, train-km) |
+| `staging.stg_cnmc_corridor_revenue_quarter` | 204 | corridor × quarter (revenue, from 2018T1) |
+| `staging.stg_cnmc_price_quarter` | 344 | route × brand × quarter |
+| `staging.stg_cnmc_price_month` | 1,001 | route × brand × month |
+| `staging.stg_gtfs_services` | 7,736 | Renfe train × OD × date (Dec 2026 – Jan 2027) |
+| `staging.stg_merits_services` | 26,544 | train × OD × date, 3 operators (Aug – Dec 2026) |
+
+CNMC consistency check: `ds_24408` matches `ds_24406` exactly. The maximum difference is 0.00006 M passengers (rounding), and every row matches.
