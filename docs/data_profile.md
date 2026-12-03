@@ -316,12 +316,22 @@ The averaging works in steps:
 | Lead time | `days_ahead_calendar` between 1 and 40 (travel date − purchase date) |
 | P(c,v,e) | Several scrapes per day per train → average per train and purchase day first, then over trains |
 | P(v,e) | Mean over the purchase days **available** (CNMC divides by 40; Kaggle does not have every day) |
-| Period | Monthly mean over travel days; same months Apr–Dec for 2019 and for the CNMC years |
-| Routes | MAD↔BCN, MAD↔SVQ, MAD↔VLC, both directions. **No 2019 baseline for Málaga or Alicante.** |
+| Period | Monthly mean over travel days; **April–September only** in both sources (Kaggle scrape coverage is thin from October on). Period value = mean of the monthly means (each month weighs the same) |
+| Routes | MAD↔BCN, MAD↔SVQ, MAD↔VLC, both directions, with a 2019 base. Málaga and Alicante: CNMC 2022+ evolution only, no 2019 index (shown with a note) |
 
 Main known biases:
-- CNMC prices are **without VAT** in the quarterly report, while Kaggle prices are what renfe.com showed (VAT included). To be checked: the price note does not say.
+- VAT: both series **include VAT**. The CNMC quarterly report states that its prices are collected from the operators' websites "IVA incluido", and Kaggle prices are what renfe.com showed. No adjustment.
 - "Promo" in 2019 is not exactly the same product as "Básico" in 2022+.
+
+### Decisions after the P7 definition (2026-12-03)
+
+| # | Topic | Decision |
+|---|---|---|
+| P7-a | Routes | MAD–BCN, MAD–SVQ, MAD–VLC with 2019 = 100. Málaga and Alicante only as CNMC 2022+ evolution, no index, with a note. |
+| P7-b | Months | Compare April–September only, in both sources. Monthly mean first, then mean of the months (equal weight). |
+| P7-c | VAT | Both series include VAT ("IVA incluido" in the CNMC report). No adjustment. |
+| P8 | Weights | Trains weighted by seats (estimated seats per train, see `fact_service`). |
+| Rev | Revenue per passenger-km | Index from 2018 on, 2019 = 100. |
 
 ### MERITS (decision 9)
 
