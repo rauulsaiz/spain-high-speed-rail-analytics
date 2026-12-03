@@ -1,27 +1,18 @@
 """Run every .sql file in a folder (sorted by name) against PostgreSQL.
 
+Each file runs in its own transaction. Server NOTICEs (RAISE NOTICE) are printed, so SQL files
+can report short summaries.
+
 Usage:
     python scripts/run_sql.py sql/00_setup.sql
     python scripts/run_sql.py sql/02_staging
 """
 import argparse
-import os
 import sys
+import time
 from pathlib import Path
 
-import psycopg2
-from dotenv import load_dotenv
-
-
-def get_connection():
-    load_dotenv()
-    return psycopg2.connect(
-        host=os.getenv("PG_HOST", "localhost"),
-        port=os.getenv("PG_PORT", "5432"),
-        dbname=os.getenv("PG_DB", "rail"),
-        user=os.getenv("PG_USER"),
-        password=os.getenv("PG_PASSWORD"),
-    )
+from db import get_connection
 
 
 def main():
@@ -34,14 +25,23 @@ def main():
     if not files:
         sys.exit(f"No .sql files found in {target}")
 
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-            for f in files:
-                sql = f.read_text(encoding="utf-8")
-                print(f"Running {f} ...")
-                if sql.strip():
-                    cur.execute(sql)
-    print(f"Done: {len(files)} file(s) executed.")
+    conn = get_connection()
+    try:
+        for f in files:
+            sql = f.read_text(encoding="utf-8")
+            if not sql.strip():
+                continue
+            t0 = time.time()
+            with conn.cursor() as cur:
+                cur.execute(sql)
+            conn.commit()
+            print(f"{f.as_posix()}: ok ({time.time() - t0:,.1f} s)")
+            for n in conn.notices:
+                if "does not exist, skipping" not in n:   # noise from DROP ... IF EXISTS
+                    print("   ", n.strip().removeprefix("NOTICE:").strip())
+            conn.notices.clear()
+    finally:
+        conn.close()
 
 
 if __name__ == "__main__":
