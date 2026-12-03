@@ -1,0 +1,19 @@
+# Raw data (keep folder structure only)
+data/raw/**
+!data/raw/**/
+!data/raw/**/.gitkeep
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Power BI
+*.pbix.bak
