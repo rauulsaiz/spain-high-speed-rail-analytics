@@ -37,7 +37,7 @@ def main():
             conn.commit()
             print(f"{f.as_posix()}: ok ({time.time() - t0:,.1f} s)")
             for n in conn.notices:
-                if "does not exist, skipping" not in n:   # noise from DROP ... IF EXISTS
+                if "skipping" not in n:   # noise from DROP/CREATE ... IF [NOT] EXISTS
                     print("   ", n.strip().removeprefix("NOTICE:").strip())
             conn.notices.clear()
     finally:
