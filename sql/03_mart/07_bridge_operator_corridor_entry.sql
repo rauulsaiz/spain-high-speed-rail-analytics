@@ -7,6 +7,12 @@
 --          Ouigo MAD-VLC 2022-10-07 from press coverage of the first service
 --          (Valencia Plaza, El Independiente, Ouigo news); other dates as
 --          decided in docs/data_profile.md.
+--          AVLO MAD-VLC 2022-02-21 (El Independiente) and AVLO MAD-ALC
+--          2023-03-27 (Forbes / Europa Press, press of the day; Wikipedia gives
+--          2023-03-28).
+--          NOTE: the CNMC price series start in late 2022 (Nov 2022) because
+--          that is when CNMC began collecting prices, not when the operators
+--          entered. Do not read the first CNMC month as an entry date.
 --          exit_date AVLO MAD-BCN 2025-09-08 (Wikipedia); the CNMC price series
 --          (ds24410) still has AVLO MAD-BCN prices for 2025-10, see findings.md.
 -- Inputs:  fixed list, mart.dim_operator, mart.dim_corridor
@@ -30,6 +36,7 @@ FROM (VALUES
     ('RENFE_AVLO', 'MAD-BCN', '2021-06-23', '2025-09-08', 'CNMC liberalisation review 2025; exit: Wikipedia'),
     ('IRYO',       'MAD-BCN', '2022-11-25', NULL,         'CNMC liberalisation review 2025'),
     ('OUIGO',      'MAD-VLC', '2022-10-07', NULL,         'Press: first Ouigo Madrid-Valencia service, 7 Oct 2022'),
+    ('RENFE_AVLO', 'MAD-VLC', '2022-02-21', NULL,         'El Independiente'),
     ('IRYO',       'MAD-VLC', '2022-12-16', NULL,         'project decision (data_profile.md)'),
     ('IRYO',       'MAD-SVQ', '2023-03-31', NULL,         'project decision (data_profile.md)'),
     ('RENFE_AVLO', 'MAD-SVQ', '2023-06-01', NULL,         'project decision (data_profile.md)'),
@@ -38,7 +45,8 @@ FROM (VALUES
     ('RENFE_AVLO', 'MAD-AGP', '2023-06-01', NULL,         'project decision (data_profile.md)'),
     ('OUIGO',      'MAD-AGP', '2025-01-16', NULL,         'project decision (data_profile.md)'),
     ('OUIGO',      'MAD-ALC', '2023-04-27', NULL,         'project decision (data_profile.md)'),
-    ('IRYO',       'MAD-ALC', '2023-06-02', NULL,         'project decision (data_profile.md)')
+    ('IRYO',       'MAD-ALC', '2023-06-02', NULL,         'project decision (data_profile.md)'),
+    ('RENFE_AVLO', 'MAD-ALC', '2023-03-27', NULL,         'Forbes / Europa Press (Wikipedia: 2023-03-28)')
 ) AS v (operator_code, corridor_key, entry_date, exit_date, source)
 JOIN mart.dim_operator o ON o.operator_code = v.operator_code
 JOIN mart.dim_corridor c ON c.corridor_key = v.corridor_key;
