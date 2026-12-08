@@ -137,6 +137,45 @@ Notes:
 
 `Share Δ pp` in DAX uses unrounded shares, so it can differ from the table by ±0.1.
 
+## Dashboard (report pages)
+
+The report is in PBIR format (`rail_dashboard.Report/definition/`): one folder per page, one `visual.json` per visual, validated against the official Fabric JSON schemas (`page` 2.1.0, `visualContainer` 2.13.0). Canvas 1280 × 720, 24 px margins. Custom theme `StaticResources/RegisteredResources/rail_theme.json` (Segoe UI, white background, 14 pt titles in #1F2933).
+
+**Operator colours**, fixed per category in every visual with the operator on the axis or legend: Renfe / Renfe AVE #6A2C91 · Renfe AVLO #B38BD0 · Iryo #D0021B · Ouigo #0088CE · Others #9AA0A6. Charts that compare two measures per operator (2019 vs last 4 quarters, trains vs seats) colour the measures instead, in greys.
+
+| Page | Visuals | Filters |
+|---|---|---|
+| 1 · Resumen ejecutivo | Question and answer; three findings, each a panel + heading + cards + note: market vs Renfe growth since 2019; 2025 price index of Renfe AVE, Iryo, Ouigo; Ouigo share of seats from 20:00 and its load factor | Page filter MAD-BCN (hidden) |
+| 2 · Mercado | Corridor slicer; cards: passengers, Renfe share and market YoY in the last quarter; 100 % stacked area of market share by quarter since 2018; columns 2019 vs last 4 quarters by operator; bars of load factor in the last quarter | Slicer on the 5 end-to-end routes |
+| 3 · Guerra de precios | Corridor slicer; monthly price lines per brand + market average (dashed grey) since 2022; card with entry and exit dates (`Key Events`, from `bridge_operator_corridor_entry`); bars of the 2025 index vs Renfe 2019 with a constant line at 100 | MAD-BCN, MAD-SVQ, MAD-VLC (hidden page filter) |
+| 4 · Cómo competía Renfe en 2019 | Corridor slicer; lines of median Promo price vs median cheapest offer by days-ahead bucket (31–60 → 0–1); columns of % of trains without Promo; note | MAD-BCN, MAD-SVQ, MAD-VLC |
+| 5 · Reparto de franjas | Corridor slicer; 100 % stacked columns of seats by time band and operator; columns of train share vs seat share ("Frecuencia no es capacidad"); note | Slicer on the 5 end-to-end routes |
+
+Every page has the sources footer. Every figure on page 1 comes from a measure; none is typed in.
+
+### Dashboard measures (folder `Dashboard`)
+
+| Measure | Definition | MAD-BCN |
+|---|---|---|
+| Last Quarter Start / Last Quarter | Last quarter with CNMC data in the corridor (ignores date and operator filters) | 2026T2 |
+| Passengers L4Q | Passengers in the 4 quarters ending at Last Quarter Start | |
+| Passengers 2019 | Passengers in 2019 | |
+| Market Growth vs 2019 | `DIVIDE ( L4Q − 2019, 2019 )`, all operators | +62.1 % |
+| Renfe Growth vs 2019 | same, Renfe (company) | −3.3 % |
+| Passengers LQ | Passengers in the last quarter | 3,424,458 |
+| Renfe Share LQ | Market Share of Renfe in the last quarter | 59.6 % |
+| Market YoY LQ | YoY Growth of all operators in the last quarter | −13.1 % |
+| Load Factor LQ | Load Factor in the last quarter, per operator | Ouigo 92.1 % |
+| Ouigo Load Factor L4Q | passenger-km / seat-km, Ouigo, last 4 quarters | 88.0 % |
+| Ouigo Night Seat Share | Seat Share by Band for Ouigo in the "Late (20h+)" band | 56.4 % |
+| Train Share | Trains per Day / Trains per Day of all operators | Ouigo 11.9 % |
+| Price Index 2025 (+ Renfe AVE, Iryo, Ouigo) | `rpt_price_vs_2019[price_index_2019_100]`, year 2025 | 91.5 · 76.0 · 64.6 |
+| Avg Price Renfe AVE / Renfe AVLO / Iryo / Ouigo | Avg Price for one brand (one line each) | |
+| Key Events | Entry and exit dates from `bridge_operator_corridor_entry`, one line per operator | |
+| Median Promo Price, Median Cheapest Offer, Trains Without Promo | Pre-computed values of `rpt_booking_curve`; blank unless one corridor is selected, so they are never averaged | |
+
+The values in the last column were checked against the SQL analysis views (q5, q6, q7, q8). `DAXQueries/Validacion dashboard.dax` returns them in Power BI Desktop (DAX query view).
+
 ## Data notes for report readers
 
 - Kaggle prices are Renfe only, April–December 2019, before Ouigo and Iryo entered.
