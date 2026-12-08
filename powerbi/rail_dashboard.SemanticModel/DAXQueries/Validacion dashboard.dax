@@ -1,0 +1,27 @@
+// Dashboard measures, MAD-BCN. Expected values (SQL, q5-q8):
+// Market Growth vs 2019 +62.1 %, Renfe Growth vs 2019 -3.3 %, Passengers LQ 3,424,458,
+// Renfe Share LQ 59.6 %, Market YoY LQ -13.1 %, Ouigo Load Factor L4Q 88.0 %,
+// Ouigo Night Seat Share 56.4 %, Price Index 2025: Renfe AVE 91.5, Iryo 76.0, Ouigo 64.6
+EVALUATE
+CALCULATETABLE (
+    ROW (
+        "Last Quarter", [Last Quarter],
+        "Market Growth vs 2019", [Market Growth vs 2019],
+        "Renfe Growth vs 2019", [Renfe Growth vs 2019],
+        "Passengers LQ", [Passengers LQ],
+        "Renfe Share LQ", [Renfe Share LQ],
+        "Market YoY LQ", [Market YoY LQ],
+        "Ouigo Load Factor L4Q", [Ouigo Load Factor L4Q],
+        "Ouigo Night Seat Share", [Ouigo Night Seat Share],
+        "Price Index 2025 Renfe AVE", [Price Index 2025 Renfe AVE],
+        "Price Index 2025 Iryo", [Price Index 2025 Iryo],
+        "Price Index 2025 Ouigo", [Price Index 2025 Ouigo]
+    ),
+    dim_corridor[corridor_key] = "MAD-BCN"
+)
+
+EVALUATE
+CALCULATETABLE (
+    ROW ( "Key Events", [Key Events] ),
+    dim_corridor[corridor_key] = "MAD-BCN"
+)

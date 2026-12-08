@@ -110,6 +110,264 @@ table _Measures
 		displayFolder: Supply
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000012
 
+	/// Start date of the last quarter with CNMC data for the corridors in context (all operators, ignoring date filters). Helper for the "last quarter" and "last 4 quarters" measures.
+	measure 'Last Quarter Start' =
+			VAR LastKey =
+			    CALCULATE (
+			        MAX ( fact_corridor_quarter[quarter_date_key] ),
+			        REMOVEFILTERS ( dim_date ),
+			        REMOVEFILTERS ( dim_operator )
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( LastKey ),
+			        DATE ( INT ( LastKey / 10000 ), MOD ( INT ( LastKey / 100 ), 100 ), 1 )
+			    )
+		formatString: dd/mm/yyyy
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000101
+
+	/// Label of the last quarter with CNMC data, e.g. 2026T2.
+	measure 'Last Quarter' =
+			VAR LQ = [Last Quarter Start]
+			RETURN
+			    CALCULATE ( MAX ( dim_date[quarter_label] ), REMOVEFILTERS ( dim_date ), dim_date[date] = LQ )
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000102
+
+	/// Passengers in the last 4 quarters with CNMC data (quarters starting after Last Quarter Start minus one year), ignoring date filters. Same window as q5 "last 4Q".
+	measure 'Passengers L4Q' =
+			VAR LQ = [Last Quarter Start]
+			RETURN
+			    CALCULATE (
+			        [Passengers],
+			        REMOVEFILTERS ( dim_date ),
+			        dim_date[date] > EDATE ( LQ, -12 ),
+			        dim_date[date] <= LQ
+			    )
+		formatString: #,0
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000103
+
+	/// Passengers in calendar year 2019 (four full quarters, the pre-liberalisation baseline), ignoring date filters.
+	measure 'Passengers 2019' = CALCULATE ( [Passengers], REMOVEFILTERS ( dim_date ), dim_date[year] = 2019 )
+		formatString: #,0
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000104
+
+	/// Market growth: passengers of all operators in the last 4 quarters vs 2019, (L4Q - 2019) / 2019. Ratio of sums. As q5 market_growth_pct.
+	measure 'Market Growth vs 2019' =
+			CALCULATE (
+			    DIVIDE ( [Passengers L4Q] - [Passengers 2019], [Passengers 2019] ),
+			    REMOVEFILTERS ( dim_operator )
+			)
+		formatString: +0%;-0%;0%
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000105
+
+	/// Renfe (company) passengers in the last 4 quarters vs 2019, (L4Q - 2019) / 2019. As q5 renfe_volume_change_pct.
+	measure 'Renfe Growth vs 2019' =
+			CALCULATE (
+			    DIVIDE ( [Passengers L4Q] - [Passengers 2019], [Passengers 2019] ),
+			    REMOVEFILTERS ( dim_operator ),
+			    dim_operator[operator_code] = "RENFE"
+			)
+		formatString: +0%;-0%;0%
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000106
+
+	/// Passengers in the last quarter with CNMC data, ignoring date filters (keeps corridor and operator filters).
+	measure 'Passengers LQ' =
+			VAR LQ = [Last Quarter Start]
+			RETURN
+			    CALCULATE ( [Passengers], REMOVEFILTERS ( dim_date ), dim_date[date] = LQ )
+		formatString: #,0
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000107
+
+	/// Renfe (company) market share in the last quarter with CNMC data. Ratio of sums (Market Share).
+	measure 'Renfe Share LQ' =
+			VAR LQ = [Last Quarter Start]
+			RETURN
+			    CALCULATE (
+			        [Market Share],
+			        REMOVEFILTERS ( dim_date ),
+			        dim_date[date] = LQ,
+			        REMOVEFILTERS ( dim_operator ),
+			        dim_operator[operator_code] = "RENFE"
+			    )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000108
+
+	/// Year-on-year growth of the whole market (all operators) in the last quarter with CNMC data vs the same quarter one year earlier.
+	measure 'Market YoY LQ' =
+			VAR LQ = [Last Quarter Start]
+			RETURN
+			    CALCULATE (
+			        [YoY Growth],
+			        REMOVEFILTERS ( dim_date ),
+			        dim_date[date] = LQ,
+			        REMOVEFILTERS ( dim_operator )
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000109
+
+	/// Load factor (passenger-km / seat-km) in the last quarter with CNMC data. Ratio of sums; keeps operator filters.
+	measure 'Load Factor LQ' =
+			VAR LQ = [Last Quarter Start]
+			RETURN
+			    CALCULATE ( [Load Factor], REMOVEFILTERS ( dim_date ), dim_date[date] = LQ )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000110
+
+	/// Ouigo load factor over the last 4 quarters with CNMC data (passenger-km / seat-km, ratio of sums). As q6 lf_last4q.
+	measure 'Ouigo Load Factor L4Q' =
+			VAR LQ = [Last Quarter Start]
+			RETURN
+			    CALCULATE (
+			        [Load Factor],
+			        REMOVEFILTERS ( dim_date ),
+			        dim_date[date] > EDATE ( LQ, -12 ),
+			        dim_date[date] <= LQ,
+			        REMOVEFILTERS ( dim_operator ),
+			        dim_operator[operator_code] = "OUIGO"
+			    )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000111
+
+	/// Ouigo's share of the seats offered from 20:00 (time band "Late (20h+)"): Ouigo seats / seats of all operators in that band. Ratio of sums. As q8 seat_share_in_band_pct.
+	measure 'Ouigo Night Seat Share' =
+			CALCULATE (
+			    [Seat Share by Band],
+			    rpt_supply_by_hour[time_band_sort] = 5,
+			    REMOVEFILTERS ( dim_operator ),
+			    dim_operator[operator_code] = "OUIGO"
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000112
+
+	/// Operator's share of the trains per day in the corridor and time band in context: Trains per Day / Trains per Day of all operators. Ratio of sums.
+	measure 'Train Share' =
+			DIVIDE (
+			    [Trains per Day],
+			    CALCULATE (
+			        [Trains per Day],
+			        REMOVEFILTERS ( dim_operator ),
+			        REMOVEFILTERS (
+			            rpt_supply_by_hour[operator_sk],
+			            rpt_supply_by_hour[operator_code],
+			            rpt_supply_by_hour[operator_name],
+			            rpt_supply_by_hour[operator_group]
+			        )
+			    )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000113
+
+	/// Apr-Sep 2025 price index vs Renfe's 2019 AVE Promo price on the same route (2019 = 100), for the operator in context. Pre-computed in rpt_price_vs_2019; use with one route.
+	measure 'Price Index 2025' = CALCULATE ( [Price Index vs 2019], rpt_price_vs_2019[year] = 2025 )
+		formatString: 0.0
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000114
+
+	/// Renfe AVE Apr-Sep 2025 price index vs Renfe 2019 (= 100). As q7 index_vs_renfe_2019.
+	measure 'Price Index 2025 Renfe AVE' =
+			CALCULATE ( [Price Index 2025], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "RENFE_AVE" )
+		formatString: 0
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000115
+
+	/// Iryo Apr-Sep 2025 price index vs Renfe 2019 (= 100). As q7 index_vs_renfe_2019.
+	measure 'Price Index 2025 Iryo' =
+			CALCULATE ( [Price Index 2025], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "IRYO" )
+		formatString: 0
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000116
+
+	/// Ouigo Apr-Sep 2025 price index vs Renfe 2019 (= 100). As q7 index_vs_renfe_2019.
+	measure 'Price Index 2025 Ouigo' =
+			CALCULATE ( [Price Index 2025], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "OUIGO" )
+		formatString: 0
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000117
+
+	/// Renfe AVE monthly CNMC price (EUR, VAT included). One line of the price chart.
+	measure 'Avg Price Renfe AVE' =
+			CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "RENFE_AVE" )
+		formatString: #,0.00 €
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000118
+
+	/// Renfe AVLO monthly CNMC price (EUR, VAT included). One line of the price chart.
+	measure 'Avg Price Renfe AVLO' =
+			CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "RENFE_AVLO" )
+		formatString: #,0.00 €
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000119
+
+	/// Iryo monthly CNMC price (EUR, VAT included). One line of the price chart.
+	measure 'Avg Price Iryo' =
+			CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "IRYO" )
+		formatString: #,0.00 €
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000120
+
+	/// Ouigo monthly CNMC price (EUR, VAT included). One line of the price chart.
+	measure 'Avg Price Ouigo' =
+			CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "OUIGO" )
+		formatString: #,0.00 €
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000121
+
+	/// Entry and exit dates of the new operators on the corridor in context (bridge_operator_corridor_entry), one line per operator, oldest first. Use with one corridor.
+	measure 'Key Events' =
+			IF (
+			    HASONEVALUE ( dim_corridor[corridor_key] ),
+			    CONCATENATEX (
+			        bridge_operator_corridor_entry,
+			        RELATED ( dim_operator[operator_name] ) & ": entrada "
+			            & FORMAT ( bridge_operator_corridor_entry[entry_date], "dd-MM-yyyy" )
+			            & IF (
+			                NOT ISBLANK ( bridge_operator_corridor_entry[exit_date] ),
+			                " · salida " & FORMAT ( bridge_operator_corridor_entry[exit_date], "dd-MM-yyyy" )
+			            ),
+			        UNICHAR ( 10 ),
+			        bridge_operator_corridor_entry[entry_date], ASC
+			    )
+			)
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000122
+
+	/// Median Turista Promo price (EUR) by days-ahead bucket, Renfe 2019 direct AVE (rpt_booking_curve). Pre-computed median: blank unless exactly one corridor is selected.
+	measure 'Median Promo Price' =
+			IF ( HASONEVALUE ( dim_corridor[corridor_key] ), MAX ( rpt_booking_curve[median_promo_price_eur] ) )
+		formatString: #,0.00 €
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000123
+
+	/// Median of the cheapest offer of any class or fare per train and scrape day (EUR), Renfe 2019 direct AVE (rpt_booking_curve). Blank unless exactly one corridor is selected.
+	measure 'Median Cheapest Offer' =
+			IF ( HASONEVALUE ( dim_corridor[corridor_key] ), MAX ( rpt_booking_curve[median_cheapest_offer_eur] ) )
+		formatString: #,0.00 €
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000124
+
+	/// Share of train x scrape days with no Turista Promo on offer, by days-ahead bucket (rpt_booking_curve). Pre-computed share: blank unless exactly one corridor is selected; never averaged.
+	measure 'Trains Without Promo' =
+			IF (
+			    HASONEVALUE ( dim_corridor[corridor_key] ),
+			    DIVIDE ( MAX ( rpt_booking_curve[pct_trains_without_promo] ), 100 )
+			)
+		formatString: 0%;-0%;0%
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000125
+
 	column Value
 		dataType: string
 		isHidden
