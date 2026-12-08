@@ -85,3 +85,4 @@ relationship c5ea122f-c0ef-566f-b6a5-187d8ba23d55
 relationship 1030cd76-d213-50a1-8c81-4e5b92203b38
 	fromColumn: bridge_operator_corridor_entry.operator_sk
 	toColumn: dim_operator.operator_sk
+

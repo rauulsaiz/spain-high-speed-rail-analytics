@@ -11,7 +11,7 @@
         {
           "location": {
             "x": 50,
-            "y": 853.2060436459626
+            "y": 853.20604364596261
           },
           "nodeIndex": "bridge_operator_corridor_entry",
           "nodeLineageTag": "a0fd800d-d747-4554-b08a-7a3de8a001aa",
@@ -23,7 +23,7 @@
         },
         {
           "location": {
-            "x": 566.7737847922043,
+            "x": 566.77378479220431,
             "y": 354.96479939444987
           },
           "nodeIndex": "dim_corridor",
@@ -36,8 +36,8 @@
         },
         {
           "location": {
-            "x": 852.8708067027605,
-            "y": 653.8673875596473
+            "x": 852.87080670276055,
+            "y": 653.86738755964734
           },
           "nodeIndex": "dim_date",
           "nodeLineageTag": "d00fd434-b753-4920-827c-4d12537f476b",
@@ -50,7 +50,7 @@
         {
           "location": {
             "x": 277.85814521573127,
-            "y": 522.4021369885771
+            "y": 522.40213698857713
           },
           "nodeIndex": "dim_operator",
           "nodeLineageTag": "cd79bc3e-d5d1-46a9-b438-d223f373b6d1",
@@ -62,8 +62,8 @@
         },
         {
           "location": {
-            "x": 560.3294505103163,
-            "y": 932.4983546198271
+            "x": 560.32945051031629,
+            "y": 932.49835461982707
           },
           "nodeIndex": "fact_corridor_quarter",
           "nodeLineageTag": "d4733b4f-a18f-4573-ae02-6428dffa337c",
@@ -75,7 +75,7 @@
         },
         {
           "location": {
-            "x": 859.5752286088353,
+            "x": 859.57522860883535,
             "y": 1113.9722861146863
           },
           "nodeIndex": "fact_corridor_revenue_quarter",
@@ -102,7 +102,7 @@
         {
           "location": {
             "x": 1080.6916415818935,
-            "y": 443.3732338132527
+            "y": 443.37323381325268
           },
           "nodeIndex": "fact_price_month_market",
           "nodeLineageTag": "47d32bff-e919-43b7-9db6-60327590ed3f",
@@ -171,6 +171,19 @@
           },
           "nodeIndex": "rpt_supply_by_hour",
           "nodeLineageTag": "0a403872-eb40-4030-a460-04ac9c264c58",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2400.6916415818932,
+            "y": 507.98614305734316
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "6f1c2a3e-5b7d-4e8f-9a01-2b3c4d5e6f70",
           "size": {
             "height": 300,
             "width": 234

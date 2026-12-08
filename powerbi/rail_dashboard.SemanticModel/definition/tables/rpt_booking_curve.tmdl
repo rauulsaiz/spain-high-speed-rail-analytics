@@ -31,10 +31,10 @@ table rpt_booking_curve
 
 	column days_ahead_bucket
 		dataType: string
-		sortByColumn: bucket_sort
 		lineageTag: 0e2ce856-4671-45dd-b709-6372a43fb2b4
 		summarizeBy: none
 		sourceColumn: days_ahead_bucket
+		sortByColumn: bucket_sort
 
 		annotation SummarizationSetBy = Automatic
 

@@ -65,10 +65,10 @@ table rpt_supply_by_hour
 
 	column time_band
 		dataType: string
-		sortByColumn: time_band_sort
 		lineageTag: a591c28b-eab3-4a6b-9d71-7d11665ffd5b
 		summarizeBy: none
 		sourceColumn: time_band
+		sortByColumn: time_band_sort
 
 		annotation SummarizationSetBy = Automatic
 

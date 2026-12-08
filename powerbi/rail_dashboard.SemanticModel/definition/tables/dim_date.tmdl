@@ -1,6 +1,6 @@
 table dim_date
-	dataCategory: Time
 	lineageTag: d00fd434-b753-4920-827c-4d12537f476b
+	dataCategory: Time
 
 	column date_key
 		dataType: int64

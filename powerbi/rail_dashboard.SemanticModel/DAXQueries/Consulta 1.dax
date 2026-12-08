@@ -1,0 +1,1 @@
+EVALUATE SUMMARIZECOLUMNS(dim_operator[operator_name], TREATAS({"MAD-BCN"}, dim_corridor[corridor_key]), TREATAS({"2026T2"}, dim_date[quarter_label]), "Passengers", [Passengers], "Share", [Market Share], "LoadFactor", [Load Factor], "YoY", [YoY Growth])
