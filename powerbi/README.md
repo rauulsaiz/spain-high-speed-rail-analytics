@@ -1,6 +1,6 @@
 # Power BI
 
-The report reads the `mart` schema of the local PostgreSQL database. All complex metrics (medians, shares, load factors, indices) are calculated in SQL. **Power BI only filters and sums them. Do not rebuild these metrics in DAX.**
+The report reads the `mart` schema of the local PostgreSQL database. Complex metrics (medians, booking-curve buckets, 2019 price indices, time-band supply) are calculated in SQL and served by the `rpt_*` views. Additive ratios (market share, load factor, year-on-year growth) are also written as DAX measures on `fact_corridor_quarter`, and must match the SQL values: a cross-check between the two layers.
 
 ## Build order (before refreshing Power BI)
 
@@ -78,14 +78,32 @@ All relationships are many-to-one (*:1) with a single filter direction, from dim
 
 ## Measures
 
-Only simple aggregations over pre-computed columns, for example:
+Create these in a `_Measures` table. Ratios are always a ratio of sums, never an average of row percentages, so they stay correct at any level of aggregation.
 
-| Measure | DAX |
-|---|---|
-| `Passengers` | `SUM(rpt_market_quarter[passengers])` |
-| `Seats per Day` | `SUM(rpt_supply_by_hour[seats_per_day])` |
+```dax
+Passengers     = SUM ( fact_corridor_quarter[passengers] )
+Passenger km   = SUM ( fact_corridor_quarter[passenger_km] )
+Seat km        = SUM ( fact_corridor_quarter[seat_km] )
 
-Do not average `market_share_pct`, `load_factor_pct` or the medians across rows. Filter to one corridor and period, or use the value as it is.
+Market Share   = DIVIDE ( [Passengers], CALCULATE ( [Passengers], ALL ( dim_operator ) ) )
+Load Factor    = DIVIDE ( [Passenger km], [Seat km] )
+
+Passengers PY  = CALCULATE ( [Passengers], DATEADD ( dim_date[date], -1, YEAR ) )
+YoY Growth     = DIVIDE ( [Passengers] - [Passengers PY], [Passengers PY] )
+Share PY       = CALCULATE ( [Market Share], DATEADD ( dim_date[date], -1, YEAR ) )
+Share Δ pp     = ( [Market Share] - [Share PY] ) * 100
+```
+
+Notes:
+
+- `fact_corridor_quarter` holds company-level rows only (Renfe, Ouigo, Iryo; no `TOTAL`), so `ALL ( dim_operator )` gives the corridor total.
+- Market share is per corridor: use it with a corridor in context. Across all corridors it becomes the national share.
+- The time-intelligence measures need `dim_date` marked as the date table. Facts are keyed on the first day of the quarter, so put `dim_date[year]` and `dim_date[quarter_label]` on the axis.
+- `Passengers PY` is blank before the first CNMC quarter and for an operator's first year on a corridor, so `YoY Growth` is blank there too.
+
+**Cross-check with SQL.** For one corridor, operator and quarter, `Market Share` × 100 and `Load Factor` × 100 must equal `rpt_market_quarter[market_share_pct]` and `[load_factor_pct]` (to the 1 decimal SQL rounds to). Do not average `market_share_pct`, `load_factor_pct` or the medians across rows: use the DAX measures for any aggregate.
+
+For the other views, only simple sums are safe, for example `Seats per Day = SUM ( rpt_supply_by_hour[seats_per_day] )`.
 
 ## Data notes for report readers
 
