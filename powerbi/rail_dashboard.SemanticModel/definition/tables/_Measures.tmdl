@@ -59,7 +59,7 @@ table _Measures
 			    SUM ( fact_price_month[avg_price_eur] ),
 			    COUNTROWS ( fact_price_month )
 			)
-		formatString: #,0.00 €
+		formatString: €#,0.00
 		displayFolder: Pricing
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000007
 
@@ -69,7 +69,7 @@ table _Measures
 			    SUM ( fact_price_month_market[avg_price_eur] ),
 			    COUNTROWS ( fact_price_month_market )
 			)
-		formatString: #,0.00 €
+		formatString: €#,0.00
 		displayFolder: Pricing
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000008
 
@@ -300,28 +300,28 @@ table _Measures
 	/// Renfe AVE monthly CNMC price (EUR, VAT included). One line of the price chart.
 	measure 'Avg Price Renfe AVE' =
 			CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "RENFE_AVE" )
-		formatString: #,0.00 €
+		formatString: €#,0.00
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000118
 
 	/// Renfe AVLO monthly CNMC price (EUR, VAT included). One line of the price chart.
 	measure 'Avg Price Renfe AVLO' =
 			CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "RENFE_AVLO" )
-		formatString: #,0.00 €
+		formatString: €#,0.00
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000119
 
 	/// Iryo monthly CNMC price (EUR, VAT included). One line of the price chart.
 	measure 'Avg Price Iryo' =
 			CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "IRYO" )
-		formatString: #,0.00 €
+		formatString: €#,0.00
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000120
 
 	/// Ouigo monthly CNMC price (EUR, VAT included). One line of the price chart.
 	measure 'Avg Price Ouigo' =
 			CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "OUIGO" )
-		formatString: #,0.00 €
+		formatString: €#,0.00
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000121
 
@@ -331,11 +331,11 @@ table _Measures
 			    HASONEVALUE ( dim_corridor[corridor_key] ),
 			    CONCATENATEX (
 			        bridge_operator_corridor_entry,
-			        RELATED ( dim_operator[operator_name] ) & ": entrada "
+			        RELATED ( dim_operator[operator_name] ) & ": entry "
 			            & FORMAT ( bridge_operator_corridor_entry[entry_date], "dd-MM-yyyy" )
 			            & IF (
 			                NOT ISBLANK ( bridge_operator_corridor_entry[exit_date] ),
-			                " · salida " & FORMAT ( bridge_operator_corridor_entry[exit_date], "dd-MM-yyyy" )
+			                " · exit " & FORMAT ( bridge_operator_corridor_entry[exit_date], "dd-MM-yyyy" )
 			            ),
 			        UNICHAR ( 10 ),
 			        bridge_operator_corridor_entry[entry_date], ASC
@@ -347,14 +347,14 @@ table _Measures
 	/// Median Turista Promo price (EUR) by days-ahead bucket, Renfe 2019 direct AVE (rpt_booking_curve). Pre-computed median: blank unless exactly one corridor is selected.
 	measure 'Median Promo Price' =
 			IF ( HASONEVALUE ( dim_corridor[corridor_key] ), MAX ( rpt_booking_curve[median_promo_price_eur] ) )
-		formatString: #,0.00 €
+		formatString: €#,0.00
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000123
 
 	/// Median of the cheapest offer of any class or fare per train and scrape day (EUR), Renfe 2019 direct AVE (rpt_booking_curve). Blank unless exactly one corridor is selected.
 	measure 'Median Cheapest Offer' =
 			IF ( HASONEVALUE ( dim_corridor[corridor_key] ), MAX ( rpt_booking_curve[median_cheapest_offer_eur] ) )
-		formatString: #,0.00 €
+		formatString: €#,0.00
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000124
 
@@ -367,6 +367,39 @@ table _Measures
 		formatString: 0%;-0%;0%
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000125
+
+	/// Dynamic title for the load factor chart: names the operator with the highest load factor in the last quarter for the corridor in context, so the claim always holds.
+	measure 'Title Load Factor' =
+			VAR Ranked =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( dim_operator[operator_name] ), "@lf", [Load Factor LQ] ),
+			        NOT ISBLANK ( [@lf] )
+			    )
+			VAR Leader = MAXX ( TOPN ( 1, Ranked, [@lf], DESC ), dim_operator[operator_name] )
+			RETURN
+			    IF ( NOT ISBLANK ( Leader ), Leader & " fills its trains best", "Load factor by operator" )
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000126
+
+	/// Dynamic title for the time-band chart: says whether Renfe offers the most seats in every time band of the corridor in context, and names the exceptions and their leader.
+	measure 'Title Time Bands' =
+			VAR Bands =
+			    ADDCOLUMNS (
+			        VALUES ( rpt_supply_by_hour[time_band] ),
+			        "@renfe", CALCULATE ( [Seats per Day], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "RENFE" ),
+			        "@top", MAXX ( VALUES ( dim_operator[operator_name] ), CALCULATE ( [Seats per Day] ) ),
+			        "@leader", MAXX ( TOPN ( 1, VALUES ( dim_operator[operator_name] ), CALCULATE ( [Seats per Day] ), DESC ), dim_operator[operator_name] )
+			    )
+			VAR Exceptions = FILTER ( Bands, [@top] > [@renfe] )
+			RETURN
+			    IF (
+			        COUNTROWS ( Exceptions ) = 0,
+			        "Renfe offers the most seats in every time band",
+			        "Renfe offers the most seats in every time band except "
+			            & CONCATENATEX ( Exceptions, rpt_supply_by_hour[time_band] & ", led by " & [@leader], "; " )
+			    )
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000127
 
 	column Value
 		dataType: string

@@ -23,12 +23,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Market YoY LQ"
+                  "Property": "Market Growth vs 2019"
                 }
               },
-              "queryRef": "_Measures.Market YoY LQ",
-              "nativeQueryRef": "Market YoY LQ",
-              "displayName": "Mercado vs mismo trimestre del año anterior"
+              "queryRef": "_Measures.Market Growth vs 2019",
+              "nativeQueryRef": "Market Growth vs 2019",
+              "displayName": "Market vs 2019"
             }
           ]
         }

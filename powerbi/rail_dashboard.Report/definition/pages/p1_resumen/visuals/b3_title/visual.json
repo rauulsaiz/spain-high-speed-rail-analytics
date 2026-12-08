@@ -3,9 +3,9 @@
   "name": "b3_title",
   "position": {
     "x": 872,
-    "y": 168,
+    "y": 188,
     "z": 1140,
-    "height": 64,
+    "height": 72,
     "width": 368,
     "tabOrder": 140
   },
@@ -19,9 +19,9 @@
               {
                 "textRuns": [
                   {
-                    "value": "Ouigo domina la noche y llena sus trenes",
+                    "value": "Ouigo owns the evening and fills its trains",
                     "textStyle": {
-                      "fontSize": "15pt",
+                      "fontSize": "17pt",
                       "color": "#1F2933",
                       "fontFamily": "Segoe UI",
                       "fontWeight": "bold"

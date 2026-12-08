@@ -28,7 +28,7 @@
               },
               "queryRef": "dim_date.month_start",
               "nativeQueryRef": "month_start",
-              "displayName": "Mes"
+              "displayName": "Month"
             }
           ]
         },
@@ -107,7 +107,7 @@
               },
               "queryRef": "_Measures.Market Avg Price",
               "nativeQueryRef": "Market Avg Price",
-              "displayName": "Media del mercado"
+              "displayName": "Market average"
             }
           ]
         }
@@ -255,7 +255,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Renfe AVE sigue siendo el más caro; Ouigo marca el suelo de precios'"
+                  "Value": "'Renfe AVE remains the most expensive; Ouigo sets the price floor'"
                 }
               }
             },

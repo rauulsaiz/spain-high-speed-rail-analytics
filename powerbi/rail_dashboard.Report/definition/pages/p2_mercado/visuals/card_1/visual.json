@@ -28,7 +28,7 @@
               },
               "queryRef": "_Measures.Passengers LQ",
               "nativeQueryRef": "Passengers LQ",
-              "displayName": "Viajeros · último trimestre"
+              "displayName": "Passengers, last quarter"
             }
           ]
         }
@@ -53,6 +53,20 @@
                       "Value": "'#1F2933'"
                     }
                   }
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000000.0D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1L"
                 }
               }
             }

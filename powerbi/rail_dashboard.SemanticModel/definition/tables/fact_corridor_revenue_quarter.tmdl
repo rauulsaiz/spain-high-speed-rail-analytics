@@ -35,8 +35,8 @@ table fact_corridor_revenue_quarter
 		mode: import
 		source =
 				let
-				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
-				    mart_fact_corridor_revenue_quarter = Origen{[Schema="mart",Item="fact_corridor_revenue_quarter"]}[Data]
+				    Source = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_fact_corridor_revenue_quarter = Source{[Schema="mart",Item="fact_corridor_revenue_quarter"]}[Data]
 				in
 				    mart_fact_corridor_revenue_quarter
 

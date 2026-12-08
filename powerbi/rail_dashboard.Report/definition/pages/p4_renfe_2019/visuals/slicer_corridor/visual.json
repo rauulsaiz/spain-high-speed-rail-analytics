@@ -28,7 +28,7 @@
               },
               "queryRef": "dim_corridor.corridor_key",
               "nativeQueryRef": "corridor_key",
-              "displayName": "Corredor"
+              "displayName": "Corridor"
             }
           ]
         }
@@ -128,7 +128,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Corredor'"
+                  "Value": "'Corridor'"
                 }
               }
             }

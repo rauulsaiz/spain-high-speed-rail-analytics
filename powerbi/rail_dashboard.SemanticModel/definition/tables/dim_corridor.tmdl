@@ -82,8 +82,8 @@ table dim_corridor
 		mode: import
 		source =
 				let
-				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
-				    mart_dim_corridor = Origen{[Schema="mart",Item="dim_corridor"]}[Data]
+				    Source = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_dim_corridor = Source{[Schema="mart",Item="dim_corridor"]}[Data]
 				in
 				    mart_dim_corridor
 

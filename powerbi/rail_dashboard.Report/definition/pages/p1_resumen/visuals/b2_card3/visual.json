@@ -3,9 +3,9 @@
   "name": "b2_card3",
   "position": {
     "x": 709.3,
-    "y": 248,
+    "y": 276,
     "z": 1110,
-    "height": 130,
+    "height": 210,
     "width": 114.7,
     "tabOrder": 110
   },
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "26.0D"
+                  "Value": "34.0D"
                 }
               }
             },

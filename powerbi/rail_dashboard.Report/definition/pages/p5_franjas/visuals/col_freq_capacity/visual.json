@@ -28,7 +28,7 @@
               },
               "queryRef": "dim_operator.operator_name",
               "nativeQueryRef": "operator_name",
-              "displayName": "Operador"
+              "displayName": "Operator"
             }
           ]
         },
@@ -47,7 +47,7 @@
               },
               "queryRef": "_Measures.Train Share",
               "nativeQueryRef": "Train Share",
-              "displayName": "% de trenes al día"
+              "displayName": "% of daily trains"
             },
             {
               "field": {
@@ -62,7 +62,7 @@
               },
               "queryRef": "_Measures.Seat Share by Band",
               "nativeQueryRef": "Seat Share by Band",
-              "displayName": "% de plazas al día"
+              "displayName": "% of daily seats"
             }
           ]
         }
@@ -123,6 +123,13 @@
                   "Value": "9.0D"
                 }
               }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "0L"
+                }
+              }
             }
           }
         }
@@ -142,7 +149,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Frecuencia no es capacidad'"
+                  "Value": "'Frequency is not capacity'"
                 }
               }
             },

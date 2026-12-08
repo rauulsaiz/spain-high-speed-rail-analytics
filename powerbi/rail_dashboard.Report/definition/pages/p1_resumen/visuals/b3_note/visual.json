@@ -3,9 +3,9 @@
   "name": "b3_note",
   "position": {
     "x": 872,
-    "y": 396,
+    "y": 506,
     "z": 1170,
-    "height": 90,
+    "height": 130,
     "width": 368,
     "tabOrder": 170
   },
@@ -19,9 +19,9 @@
               {
                 "textRuns": [
                   {
-                    "value": "Cuota de Ouigo en las plazas que salen desde las 20 h (horarios MERITS 2026) y su ocupación, plazas-km ocupadas / ofertadas (CNMC).",
+                    "value": "Ouigo's share of the seats departing from 20:00 (MERITS 2026 timetables) and its load factor, passenger-km / seat-km (CNMC).",
                     "textStyle": {
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "color": "#52606D",
                       "fontFamily": "Segoe UI"
                     }

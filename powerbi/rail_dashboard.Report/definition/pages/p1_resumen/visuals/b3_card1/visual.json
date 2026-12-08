@@ -3,9 +3,9 @@
   "name": "b3_card1",
   "position": {
     "x": 872.0,
-    "y": 248,
+    "y": 276,
     "z": 1150,
-    "height": 130,
+    "height": 210,
     "width": 178.0,
     "tabOrder": 150
   },
@@ -28,7 +28,7 @@
               },
               "queryRef": "_Measures.Ouigo Night Seat Share",
               "nativeQueryRef": "Ouigo Night Seat Share",
-              "displayName": "Plazas desde las 20 h"
+              "displayName": "Seats from 8 pm"
             }
           ]
         }
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "32.0D"
+                  "Value": "44.0D"
                 }
               }
             },

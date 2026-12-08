@@ -1,7 +1,7 @@
 model Model
-	culture: es-ES
+	culture: en-US
 	defaultPowerBIDataSourceVersion: powerBI_V3
-	sourceQueryCulture: es-ES
+	sourceQueryCulture: en-US
 	valueFilterBehavior: independent
 	dataAccessOptions
 		legacyRedirects
@@ -28,5 +28,5 @@ ref table rpt_price_vs_2019
 ref table fact_price_month_market
 ref table _Measures
 
-ref cultureInfo es-ES
+ref cultureInfo en-US
 

@@ -28,7 +28,7 @@
               },
               "queryRef": "rpt_booking_curve.days_ahead_bucket",
               "nativeQueryRef": "days_ahead_bucket",
-              "displayName": "Días de antelación"
+              "displayName": "Days before departure"
             }
           ]
         },
@@ -47,7 +47,7 @@
               },
               "queryRef": "_Measures.Median Promo Price",
               "nativeQueryRef": "Median Promo Price",
-              "displayName": "Mediana precio Promo"
+              "displayName": "Median Promo fare"
             },
             {
               "field": {
@@ -62,7 +62,7 @@
               },
               "queryRef": "_Measures.Median Cheapest Offer",
               "nativeQueryRef": "Median Cheapest Offer",
-              "displayName": "Mediana oferta más barata disponible"
+              "displayName": "Median cheapest available offer"
             }
           ]
         }
@@ -160,7 +160,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'El precio Promo apenas cambia; lo que se encarece al acercarse la salida es la oferta más barata'"
+                  "Value": "'Close to departure, the cheapest available offer rises faster than the Promo fare'"
                 }
               }
             },

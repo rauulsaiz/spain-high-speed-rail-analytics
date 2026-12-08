@@ -28,7 +28,7 @@
               },
               "queryRef": "_Measures.Key Events",
               "nativeQueryRef": "Key Events",
-              "displayName": "Entradas y salidas de operadores"
+              "displayName": "Operator entries and exits"
             }
           ]
         }
@@ -100,7 +100,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Eventos clave del corredor'"
+                  "Value": "'Key events on the corridor'"
                 }
               }
             },

@@ -180,8 +180,8 @@ table rpt_market_quarter
 		mode: import
 		source =
 				let
-				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
-				    mart_rpt_market_quarter = Origen{[Schema="mart",Item="rpt_market_quarter"]}[Data]
+				    Source = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_rpt_market_quarter = Source{[Schema="mart",Item="rpt_market_quarter"]}[Data]
 				in
 				    mart_rpt_market_quarter
 

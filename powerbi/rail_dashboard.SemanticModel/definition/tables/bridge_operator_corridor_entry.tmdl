@@ -55,8 +55,8 @@ table bridge_operator_corridor_entry
 		mode: import
 		source =
 				let
-				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
-				    mart_bridge_operator_corridor_entry = Origen{[Schema="mart",Item="bridge_operator_corridor_entry"]}[Data]
+				    Source = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_bridge_operator_corridor_entry = Source{[Schema="mart",Item="bridge_operator_corridor_entry"]}[Data]
 				in
 				    mart_bridge_operator_corridor_entry
 

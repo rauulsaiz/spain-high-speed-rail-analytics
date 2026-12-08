@@ -28,7 +28,7 @@
               },
               "queryRef": "dim_operator.operator_name",
               "nativeQueryRef": "operator_name",
-              "displayName": "Operador"
+              "displayName": "Operator"
             }
           ]
         },
@@ -47,7 +47,7 @@
               },
               "queryRef": "_Measures.Load Factor LQ",
               "nativeQueryRef": "Load Factor LQ",
-              "displayName": "Ocupación · último trimestre"
+              "displayName": "Load factor, last quarter"
             }
           ]
         }
@@ -313,8 +313,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Ouigo es el que más llena sus trenes en casi todos los corredores'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Load Factor"
                 }
               }
             },

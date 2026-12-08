@@ -85,8 +85,8 @@ table fact_corridor_quarter
 		mode: import
 		source =
 				let
-				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
-				    mart_fact_corridor_quarter = Origen{[Schema="mart",Item="fact_corridor_quarter"]}[Data]
+				    Source = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_fact_corridor_quarter = Source{[Schema="mart",Item="fact_corridor_quarter"]}[Data]
 				in
 				    mart_fact_corridor_quarter
 

@@ -23,12 +23,12 @@
                       "Entity": "dim_date"
                     }
                   },
-                  "Property": "quarter_label"
+                  "Property": "quarter_start"
                 }
               },
-              "queryRef": "dim_date.quarter_label",
-              "nativeQueryRef": "quarter_label",
-              "displayName": "Trimestre"
+              "queryRef": "dim_date.quarter_start",
+              "nativeQueryRef": "quarter_start",
+              "displayName": "Quarter"
             }
           ]
         },
@@ -47,7 +47,7 @@
               },
               "queryRef": "_Measures.Market Share",
               "nativeQueryRef": "Market Share",
-              "displayName": "Cuota de mercado"
+              "displayName": "Market share"
             }
           ]
         },
@@ -66,7 +66,7 @@
               },
               "queryRef": "dim_operator.operator_name",
               "nativeQueryRef": "operator_name",
-              "displayName": "Operador"
+              "displayName": "Operator"
             }
           ]
         }
@@ -81,7 +81,7 @@
                     "Entity": "dim_date"
                   }
                 },
-                "Property": "quarter_label"
+                "Property": "quarter_start"
               }
             },
             "direction": "Ascending"
@@ -297,6 +297,33 @@
             ]
           }
         }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "axisType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scalar'"
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -313,7 +340,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Renfe pierde cuota con cada nuevo competidor'"
+                  "Value": "'Renfe has lost share since competitors entered'"
                 }
               }
             },

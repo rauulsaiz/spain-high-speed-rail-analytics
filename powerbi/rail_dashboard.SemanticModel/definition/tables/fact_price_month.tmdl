@@ -45,8 +45,8 @@ table fact_price_month
 		mode: import
 		source =
 				let
-				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
-				    mart_fact_price_month = Origen{[Schema="mart",Item="fact_price_month"]}[Data]
+				    Source = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_fact_price_month = Source{[Schema="mart",Item="fact_price_month"]}[Data]
 				in
 				    mart_fact_price_month
 

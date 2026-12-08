@@ -106,8 +106,8 @@ table rpt_supply_by_hour
 		mode: import
 		source =
 				let
-				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
-				    mart_rpt_supply_by_hour = Origen{[Schema="mart",Item="rpt_supply_by_hour"]}[Data]
+				    Source = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_rpt_supply_by_hour = Source{[Schema="mart",Item="rpt_supply_by_hour"]}[Data]
 				in
 				    mart_rpt_supply_by_hour
 

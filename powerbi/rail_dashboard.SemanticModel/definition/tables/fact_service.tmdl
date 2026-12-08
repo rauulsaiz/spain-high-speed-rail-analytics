@@ -139,8 +139,8 @@ table fact_service
 		mode: import
 		source =
 				let
-				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
-				    mart_fact_service = Origen{[Schema="mart",Item="fact_service"]}[Data]
+				    Source = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_fact_service = Source{[Schema="mart",Item="fact_service"]}[Data]
 				in
 				    mart_fact_service
 

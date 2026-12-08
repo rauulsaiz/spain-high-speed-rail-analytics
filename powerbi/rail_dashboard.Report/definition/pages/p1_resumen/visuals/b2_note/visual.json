@@ -3,9 +3,9 @@
   "name": "b2_note",
   "position": {
     "x": 456,
-    "y": 396,
+    "y": 506,
     "z": 1120,
-    "height": 90,
+    "height": 130,
     "width": 368,
     "tabOrder": 120
   },
@@ -19,9 +19,9 @@
               {
                 "textRuns": [
                   {
-                    "value": "Precio medio abr–sep 2025 (CNMC) como índice del precio Promo de Renfe AVE en 2019 = 100.",
+                    "value": "Average April–September 2025 fare (CNMC) as an index of Renfe AVE's 2019 Promo fare = 100.",
                     "textStyle": {
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "color": "#52606D",
                       "fontFamily": "Segoe UI"
                     }

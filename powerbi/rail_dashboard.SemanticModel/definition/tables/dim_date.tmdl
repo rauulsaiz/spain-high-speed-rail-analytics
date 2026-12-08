@@ -137,8 +137,8 @@ table dim_date
 		mode: import
 		source =
 				let
-				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
-				    mart_dim_date = Origen{[Schema="mart",Item="dim_date"]}[Data]
+				    Source = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_dim_date = Source{[Schema="mart",Item="dim_date"]}[Data]
 				in
 				    mart_dim_date
 

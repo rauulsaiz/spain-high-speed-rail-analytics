@@ -3,9 +3,9 @@
   "name": "b2_panel",
   "position": {
     "x": 440,
-    "y": 152,
+    "y": 168,
     "z": 101,
-    "height": 510,
+    "height": 494,
     "width": 400,
     "tabOrder": 70
   },

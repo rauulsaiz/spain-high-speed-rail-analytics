@@ -133,8 +133,8 @@ table rpt_price_vs_2019
 		mode: import
 		source =
 				let
-				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
-				    mart_rpt_price_vs_2019 = Origen{[Schema="mart",Item="rpt_price_vs_2019"]}[Data]
+				    Source = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_rpt_price_vs_2019 = Source{[Schema="mart",Item="rpt_price_vs_2019"]}[Data]
 				in
 				    mart_rpt_price_vs_2019
 

@@ -28,7 +28,7 @@
               },
               "queryRef": "rpt_booking_curve.days_ahead_bucket",
               "nativeQueryRef": "days_ahead_bucket",
-              "displayName": "Días de antelación"
+              "displayName": "Days before departure"
             }
           ]
         },
@@ -47,7 +47,7 @@
               },
               "queryRef": "_Measures.Trains Without Promo",
               "nativeQueryRef": "Trains Without Promo",
-              "displayName": "% de trenes sin Promo"
+              "displayName": "% of trains without Promo"
             }
           ]
         }
@@ -127,7 +127,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Cuanto más cerca de la salida, más trenes sin tarifa Promo'"
+                  "Value": "'The closer to departure, the more trains without a Promo fare'"
                 }
               }
             },

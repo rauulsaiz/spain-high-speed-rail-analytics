@@ -3,9 +3,9 @@
   "name": "b3_card2",
   "position": {
     "x": 1062.0,
-    "y": 248,
+    "y": 276,
     "z": 1160,
-    "height": 130,
+    "height": 210,
     "width": 178.0,
     "tabOrder": 160
   },
@@ -28,7 +28,7 @@
               },
               "queryRef": "_Measures.Ouigo Load Factor L4Q",
               "nativeQueryRef": "Ouigo Load Factor L4Q",
-              "displayName": "Ocupación (últimos 4T)"
+              "displayName": "Load factor, last 4 quarters"
             }
           ]
         }
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "32.0D"
+                  "Value": "44.0D"
                 }
               }
             },

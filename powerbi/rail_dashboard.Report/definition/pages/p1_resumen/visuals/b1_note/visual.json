@@ -3,9 +3,9 @@
   "name": "b1_note",
   "position": {
     "x": 40,
-    "y": 396,
+    "y": 506,
     "z": 1060,
-    "height": 90,
+    "height": 130,
     "width": 368,
     "tabOrder": 60
   },
@@ -19,9 +19,9 @@
               {
                 "textRuns": [
                   {
-                    "value": "Viajeros de Madrid–Barcelona en los últimos 4 trimestres disponibles frente a 2019 (CNMC).",
+                    "value": "Madrid–Barcelona passengers in the last 4 available quarters compared with 2019 (CNMC).",
                     "textStyle": {
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "color": "#52606D",
                       "fontFamily": "Segoe UI"
                     }

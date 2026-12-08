@@ -90,8 +90,8 @@ table rpt_booking_curve
 		mode: import
 		source =
 				let
-				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
-				    mart_rpt_booking_curve = Origen{[Schema="mart",Item="rpt_booking_curve"]}[Data]
+				    Source = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_rpt_booking_curve = Source{[Schema="mart",Item="rpt_booking_curve"]}[Data]
 				in
 				    mart_rpt_booking_curve
 

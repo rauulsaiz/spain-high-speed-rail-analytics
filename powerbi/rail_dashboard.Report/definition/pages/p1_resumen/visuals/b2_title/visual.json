@@ -3,9 +3,9 @@
   "name": "b2_title",
   "position": {
     "x": 456,
-    "y": 168,
+    "y": 188,
     "z": 1080,
-    "height": 64,
+    "height": 72,
     "width": 368,
     "tabOrder": 80
   },
@@ -19,9 +19,9 @@
               {
                 "textRuns": [
                   {
-                    "value": "Los precios cayeron para todos",
+                    "value": "Prices fell for everyone",
                     "textStyle": {
-                      "fontSize": "15pt",
+                      "fontSize": "17pt",
                       "color": "#1F2933",
                       "fontFamily": "Segoe UI",
                       "fontWeight": "bold"

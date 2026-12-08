@@ -3,9 +3,9 @@
   "name": "answer",
   "position": {
     "x": 24,
-    "y": 72,
+    "y": 76,
     "z": 1010,
-    "height": 64,
+    "height": 76,
     "width": 1232,
     "tabOrder": 10
   },
@@ -19,9 +19,9 @@
               {
                 "textRuns": [
                   {
-                    "value": "Renfe no debe competir en precio todo el día: debe defender el segmento premium en las franjas de negocio, donde domina, y usar el yield management que ya practicaba en 2019 para recuperar viajeros en valle, en lugar de ceder la noche a Ouigo.",
+                    "value": "Renfe should not compete on price all day: it should defend the premium segment in business hours, where it leads, and use the yield management it already practised in 2019 to win back off-peak travellers, instead of ceding the evening to Ouigo.",
                     "textStyle": {
-                      "fontSize": "13pt",
+                      "fontSize": "14pt",
                       "color": "#52606D",
                       "fontFamily": "Segoe UI"
                     }

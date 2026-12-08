@@ -74,8 +74,8 @@ table dim_operator
 		mode: import
 		source =
 				let
-				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
-				    mart_dim_operator = Origen{[Schema="mart",Item="dim_operator"]}[Data]
+				    Source = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_dim_operator = Source{[Schema="mart",Item="dim_operator"]}[Data]
 				in
 				    mart_dim_operator
 

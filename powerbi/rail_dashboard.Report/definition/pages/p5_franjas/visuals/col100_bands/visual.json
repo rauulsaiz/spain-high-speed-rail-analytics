@@ -28,7 +28,7 @@
               },
               "queryRef": "rpt_supply_by_hour.time_band",
               "nativeQueryRef": "time_band",
-              "displayName": "Franja horaria"
+              "displayName": "Time band"
             }
           ]
         },
@@ -42,12 +42,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Seats per Day"
+                  "Property": "Seat Share by Band"
                 }
               },
-              "queryRef": "_Measures.Seats per Day",
-              "nativeQueryRef": "Seats per Day",
-              "displayName": "Plazas al día"
+              "queryRef": "_Measures.Seat Share by Band",
+              "nativeQueryRef": "Seat Share by Band",
+              "displayName": "Share of seats"
             }
           ]
         },
@@ -66,7 +66,7 @@
               },
               "queryRef": "dim_operator.operator_name",
               "nativeQueryRef": "operator_name",
-              "displayName": "Operador"
+              "displayName": "Operator"
             }
           ]
         }
@@ -314,6 +314,13 @@
                   "Value": "9.0D"
                 }
               }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "0L"
+                }
+              }
             }
           }
         }
@@ -332,8 +339,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Renfe lidera todas las franjas salvo la noche en Madrid–Barcelona, donde manda Ouigo'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Time Bands"
                 }
               }
             },

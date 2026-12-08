@@ -28,7 +28,7 @@
               },
               "queryRef": "dim_operator.operator_name",
               "nativeQueryRef": "operator_name",
-              "displayName": "Operador"
+              "displayName": "Operator"
             }
           ]
         },
@@ -47,7 +47,7 @@
               },
               "queryRef": "_Measures.Price Index 2025",
               "nativeQueryRef": "Price Index 2025",
-              "displayName": "Índice 2025 (Renfe 2019 = 100)"
+              "displayName": "2025 index (Renfe 2019 = 100)"
             }
           ]
         }
@@ -369,7 +369,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'En 2025 todos venden por debajo del precio de Renfe en 2019 (= 100)'"
+                  "Value": "'In 2025 every operator priced below Renfe''s 2019 fare (= 100)'"
                 }
               }
             },
