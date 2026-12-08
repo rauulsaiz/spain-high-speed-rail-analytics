@@ -51,11 +51,11 @@ erDiagram
     }
     DIM_OPERATOR {
         int operator_sk PK
-        text operator_code UK "RENFE, RENFE_AVE, RENFE_AVLO, IRYO, OUIGO, TOTAL"
+        text operator_code UK "RENFE, RENFE_AVE, RENFE_AVLO, IRYO, OUIGO"
         text operator_name
         text company
         text parent_company
-        text level "company / brand / total"
+        text level "company / brand"
         text business_model
         date entry_date
     }
@@ -141,11 +141,12 @@ erDiagram
 | `fact_corridor_quarter` | corridor × operator (company) × quarter | CNMC, LD high speed, 2016+ |
 | `fact_corridor_revenue_quarter` | corridor × quarter, all operators | CNMC, 2018+ (revenue is not published per operator) |
 | `fact_price_month` | route × operator brand × month | CNMC basic-ticket prices, Nov 2022+, VAT included |
+| `fact_price_month_market` | route × month, all operators | CNMC market-average basic-ticket price (CNMC 'Total'); not derivable from the brand rows |
 | `fact_service` | source × operator × corridor × direction × day of week × departure hour | MERITS (Renfe, Iryo, Ouigo) and Renfe GTFS |
 
 ## Notes
 
-- **Operator levels.** CNMC volumes and timetables are per company (`RENFE`); CNMC prices split Renfe into `RENFE_AVE` and `RENFE_AVLO`. Filter on `level` to avoid double counting.
+- **Operator levels.** CNMC volumes and timetables are per company (`RENFE`); CNMC prices split Renfe into `RENFE_AVE` and `RENFE_AVLO`. Each fact uses one level for Renfe (company in volumes, timetables and Kaggle; brand in CNMC prices), so Renfe is never counted twice within a fact; don't mix facts on `operator_sk` without filtering on `level`. The CNMC market total is not an operator: it is in `fact_price_month_market`.
 - **Corridors.** One row per city pair, both directions; facts carry `direction` where it exists. CNMC facts attach to the end-to-end pair (e.g. `MAD-BCN` holds the whole Madrid–Barcelona corridor). `RESTO` holds CNMC's "other corridors" revenue.
 - **Seats per train** in `fact_service` are an estimate: CNMC seat-km / train-km for the same corridor and operator, averaged over 2025T3–2026T2. Timetables carry no capacity.
 - **Do not add `fact_service` across sources**: MERITS and GTFS both cover Renfe; use `source = 'merits'` to compare operators.

@@ -14,7 +14,8 @@
 --     1-40 days after purchase. P(c,v) = mean over trains of the per-train
 --     mean price on purchase day c; P(v) = mean over available purchase days;
 --     month = mean over travel days; period = mean of the monthly means.
---   CNMC: monthly basic-ticket price per brand.
+--   CNMC: monthly basic-ticket price per brand, plus the market average
+--     (mart.fact_price_month_market), labelled operator_code 'TOTAL' here.
 --   Both: April-September only, both directions, VAT included (no adjustment).
 --   Routes with a 2019 base: MAD-BCN, MAD-SVQ, MAD-VLC. Malaga and Alicante:
 --     CNMC 2023+ evolution only, no index. Iryo on MAD-ALC is grouped as
@@ -61,6 +62,13 @@ cnmc AS (
     JOIN mart.dim_operator o USING (operator_sk)
     WHERE d.month BETWEEN 4 AND 9
     GROUP BY 1, 2, 3, 4
+    UNION ALL
+    SELECT c.corridor_key, 'TOTAL', 'TOTAL', d.year, avg(m.avg_price_eur), count(*)
+    FROM mart.fact_price_month_market m
+    JOIN mart.dim_date     d ON d.date_key = m.month_date_key
+    JOIN mart.dim_corridor c USING (corridor_sk)
+    WHERE d.month BETWEEN 4 AND 9
+    GROUP BY 1, 4
 )
 SELECT n.corridor_key, n.operator_code, n.operator_group, n.year, n.n_months,
        round(n.price, 2) AS avg_price_apr_sep,

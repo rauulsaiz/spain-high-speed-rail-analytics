@@ -64,7 +64,8 @@ SELECT 'count_revenue_quarter',
        abs((SELECT count(*) FROM staging.stg_cnmc_corridor_revenue_quarter) - (SELECT count(*) FROM mart.fact_corridor_revenue_quarter));
 INSERT INTO test_result
 SELECT 'count_price_month',
-       abs((SELECT count(*) FROM staging.stg_cnmc_price_month) - (SELECT count(*) FROM mart.fact_price_month));
+       abs((SELECT count(*) FROM staging.stg_cnmc_price_month)
+         - (SELECT count(*) FROM mart.fact_price_month) - (SELECT count(*) FROM mart.fact_price_month_market));
 INSERT INTO test_result                                   -- every service-day lands in one cell
 SELECT 'count_service_train_days',
        abs((SELECT count(*) FROM staging.stg_merits_services) + (SELECT count(*) FROM staging.stg_gtfs_services)
@@ -79,6 +80,15 @@ INSERT INTO test_result
 SELECT 'range_departure_after_scrape', count(*) FROM mart.fact_ticket_price WHERE departure_ts < insert_ts;
 INSERT INTO test_result
 SELECT 'range_cnmc_price_gt_0', count(*) FROM mart.fact_price_month WHERE avg_price_eur <= 0;
+INSERT INTO test_result                                   -- the market total is not an operator
+SELECT 'no_total_operator', count(*) FROM mart.dim_operator WHERE operator_code = 'TOTAL' OR level NOT IN ('company', 'brand');
+INSERT INTO test_result                                   -- one operator level per fact, so Renfe is never counted twice
+SELECT 'single_operator_level_per_fact', count(*) FROM (
+    SELECT 'corridor_quarter' t, count(DISTINCT o.level) n FROM mart.fact_corridor_quarter f JOIN mart.dim_operator o USING (operator_sk)
+    UNION ALL SELECT 'price_month', count(DISTINCT o.level) FROM mart.fact_price_month f JOIN mart.dim_operator o USING (operator_sk) WHERE o.operator_code LIKE 'RENFE%'
+    UNION ALL SELECT 'service', count(DISTINCT o.level) FROM mart.fact_service f JOIN mart.dim_operator o USING (operator_sk)
+    UNION ALL SELECT 'ticket_price', count(DISTINCT o.level) FROM mart.fact_ticket_price f JOIN mart.dim_operator o USING (operator_sk)) x
+WHERE n > 1;
 INSERT INTO test_result
 SELECT 'range_cnmc_volumes_ge_0', count(*) FROM mart.fact_corridor_quarter
 WHERE passengers < 0 OR seats_offered < 0 OR passenger_km < 0 OR seat_km < 0 OR train_km < 0;

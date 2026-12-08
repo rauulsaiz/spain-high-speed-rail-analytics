@@ -3,7 +3,8 @@
 -- Purpose: Operator dimension at two levels:
 --          - company (RENFE, IRYO, OUIGO): CNMC volumes, timetables, Kaggle 2019;
 --          - brand (RENFE_AVE, RENFE_AVLO): CNMC prices, which split Renfe brands.
---          Iryo and Ouigo are both company and brand. TOTAL = CNMC market total.
+--          Iryo and Ouigo are both company and brand. The CNMC market total is
+--          not an operator: it lives in mart.fact_price_month_market.
 -- Inputs:  none (fixed list)
 -- Output:  mart.dim_operator (surrogate key operator_sk)
 -- =============================================================================
@@ -14,7 +15,7 @@ CREATE TABLE mart.dim_operator (
     operator_name    text NOT NULL,
     company          text NOT NULL,      -- operating company
     parent_company   text NOT NULL,      -- group that owns it
-    level            text NOT NULL CHECK (level IN ('company', 'brand', 'total')),
+    level            text NOT NULL CHECK (level IN ('company', 'brand')),
     business_model   text,
     entry_date       date               -- start of commercial service on LD high speed
 );
@@ -24,7 +25,6 @@ INSERT INTO mart.dim_operator (operator_code, operator_name, company, parent_com
     ('RENFE_AVE',  'Renfe AVE',  'Renfe Viajeros', 'Grupo Renfe (Spanish State)',          'brand',   'premium',               NULL),
     ('RENFE_AVLO', 'Renfe AVLO', 'Renfe Viajeros', 'Grupo Renfe (Spanish State)',          'brand',   'low cost',              '2021-06-23'),
     ('IRYO',       'Iryo',       'ILSA',           'Trenitalia (FS) / Air Nostrum',        'company', 'premium-mid',           '2022-11-25'),
-    ('OUIGO',      'Ouigo',      'OUIGO España',   'SNCF Voyageurs',                       'company', 'low cost',              '2021-05-11'),
-    ('TOTAL',      'Market total','-',             '-',                                    'total',   NULL,                    NULL);
+    ('OUIGO',      'Ouigo',      'OUIGO España',   'SNCF Voyageurs',                       'company', 'low cost',              '2021-05-11');
 
 SELECT staging.log('dim_operator', 'rows', count(*)) FROM mart.dim_operator;

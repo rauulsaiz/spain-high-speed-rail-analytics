@@ -11,7 +11,14 @@ python scripts/run_sql.py sql/05_reporting   # rpt_* views for Power BI
 python scripts/run_sql.py sql/tests          # data quality + reporting checks
 ```
 
-Rebuilding `sql/03_mart` drops the facts with `CASCADE`, which also drops the `rpt_*` views. Always re-run `sql/05_reporting` afterwards.
+Rebuilding `sql/03_mart` drops the facts with `CASCADE`, which also drops the `rpt_*` and `mv_*` views. Always re-run `sql/05_reporting` afterwards. If only the data changed (same tables), refreshing is enough:
+
+```sql
+REFRESH MATERIALIZED VIEW mart.mv_booking_curve;
+REFRESH MATERIALIZED VIEW mart.mv_price_vs_2019;
+```
+
+**Connector limitation.** The Power BI PostgreSQL connector does not list materialized views in the Navigator. The two slow views are therefore materialized as `mv_*`, and each has a plain view `rpt_*` (`SELECT *`) on top that Power BI can see. Import the `rpt_*` names only. A test (`rpt_are_plain_views`) fails if an `rpt_*` is materialized.
 
 ## Connecting Power BI Desktop to PostgreSQL
 
@@ -30,14 +37,16 @@ Rebuilding `sql/03_mart` drops the facts with `CASCADE`, which also drops the `r
 
 | View | Grain | Key columns | Type |
 |---|---|---|---|
-| `rpt_booking_curve` | corridor × days-ahead bucket (Renfe 2019, direct AVE) | `median_promo_price_eur`, `median_cheapest_offer_eur`, `pct_trains_without_promo`, `promo_price_observations`, `train_day_observations`, `bucket_sort` | materialized (17 s as a view) |
-| `rpt_price_vs_2019` | route × operator brand × year (Apr–Sep) | `avg_price_eur`, `renfe_2019_base_eur`, `price_index_2019_100`, `months_covered`, `operator_group` | materialized (15 s as a view) |
+| `rpt_booking_curve` | corridor × days-ahead bucket (Renfe 2019, direct AVE) | `median_promo_price_eur`, `median_cheapest_offer_eur`, `pct_trains_without_promo`, `promo_price_observations`, `train_day_observations`, `bucket_sort` | view on materialized `mv_booking_curve` (17 s unmaterialized) |
+| `rpt_price_vs_2019` | route × operator brand × year (Apr–Sep) | `avg_price_eur`, `renfe_2019_base_eur`, `price_index_2019_100`, `months_covered`, `operator_group`, `market_avg_price_eur`, `market_index_2019_100` | view on materialized `mv_price_vs_2019` (15 s unmaterialized) |
 | `rpt_supply_by_hour` | corridor × operator × time band (MERITS 2026) | `trains_per_day`, `seats_per_day`, `pct_of_band_seats`, `time_band_sort`, `operator_group` | view |
 | `rpt_market_quarter` | corridor × operator × quarter (CNMC) | `passengers`, `seats_offered`, `load_factor_pct`, `market_share_pct`, `entrants_present`, `period`, `operator_is_active_entrant`, `operator_group` | view |
 
 Sort the text columns by their `_sort` column (`days_ahead_bucket` by `bucket_sort`, `time_band` by `time_band_sort`).
 
 `operator_group` shows Iryo on MAD–ALC as `OTHERS` (4 % of passengers). Use it as the legend on per-operator visuals.
+
+The CNMC market average in `rpt_price_vs_2019` is a column (`market_avg_price_eur`, `market_index_2019_100`), repeated on every operator row of the same route and year, not an operator row. Show it as a line or a card with `MAX`, never summed.
 
 ### Dimensions
 
@@ -47,7 +56,7 @@ Sort the text columns by their `_sort` column (`days_ahead_bucket` by `bucket_so
 
 | Table | Note |
 |---|---|
-| `fact_corridor_quarter`, `fact_corridor_revenue_quarter`, `fact_price_month`, `fact_service` | small, safe to import |
+| `fact_corridor_quarter`, `fact_corridor_revenue_quarter`, `fact_price_month`, `fact_price_month_market`, `fact_service` | small, safe to import |
 | `fact_ticket_price` | 7.5 M rows: import only if a page needs ticket-level detail |
 | `bridge_operator_corridor_entry` | entry and exit dates, for annotations |
 
@@ -71,6 +80,7 @@ All relationships are many-to-one (*:1) with a single filter direction, from dim
 | `fact_corridor_quarter` | `quarter_date_key`, `corridor_sk`, `operator_sk` | `dim_date`, `dim_corridor`, `dim_operator` | |
 | `fact_corridor_revenue_quarter` | `quarter_date_key`, `corridor_sk` | `dim_date`, `dim_corridor` | |
 | `fact_price_month` | `month_date_key`, `corridor_sk`, `operator_sk` | `dim_date`, `dim_corridor`, `dim_operator` | |
+| `fact_price_month_market` | `month_date_key`, `corridor_sk` | `dim_date`, `dim_corridor` | |
 | `fact_service` | `corridor_sk`, `operator_sk` | `dim_corridor`, `dim_operator` | |
 | `bridge_operator_corridor_entry` | `corridor_sk`, `operator_sk` | `dim_corridor`, `dim_operator` | |
 
@@ -96,7 +106,8 @@ Share Δ pp     = ( [Market Share] - [Share PY] ) * 100
 
 Notes:
 
-- `fact_corridor_quarter` holds company-level rows only (Renfe, Ouigo, Iryo; no `TOTAL`), so `ALL ( dim_operator )` gives the corridor total.
+- `fact_corridor_quarter` holds company-level rows only (Renfe, Ouigo, Iryo), and `dim_operator` has no market-total row, so `ALL ( dim_operator )` gives the corridor total.
+- `dim_operator` mixes levels: `RENFE` (company) in volumes, timetables and Kaggle; `RENFE_AVE` / `RENFE_AVLO` (brand) in CNMC prices. No fact mixes both, but a visual combining two facts by operator should filter on `dim_operator[level]`.
 - Market share is per corridor: use it with a corridor in context. Across all corridors it becomes the national share.
 - The time-intelligence measures need `dim_date` marked as the date table. Facts are keyed on the first day of the quarter, so put `dim_date[year]` and `dim_date[quarter_label]` on the axis.
 - `Passengers PY` is blank before the first CNMC quarter and for an operator's first year on a corridor, so `YoY Growth` is blank there too.

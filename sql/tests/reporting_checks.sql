@@ -35,10 +35,26 @@ SELECT 'price_vs_2019_vs_q7', count(*)
 FROM mart.rpt_price_vs_2019 r
 FULL JOIN mart.v_q7_price_index q
        ON q.corridor_key = r.corridor AND q.operator_code = r.operator_code AND q.year = r.year
-WHERE r.corridor IS NULL OR q.corridor_key IS NULL
+WHERE (q.operator_code IS DISTINCT FROM 'TOTAL')
+  AND (r.corridor IS NULL OR q.corridor_key IS NULL
    OR r.avg_price_eur        IS DISTINCT FROM q.avg_price_apr_sep
    OR r.price_index_2019_100 IS DISTINCT FROM q.index_vs_renfe_2019
-   OR r.operator_group       IS DISTINCT FROM q.operator_group;
+   OR r.operator_group       IS DISTINCT FROM q.operator_group);
+
+-- rpt_price_vs_2019 market columns vs q7 'TOTAL' rows
+INSERT INTO rpt_result
+SELECT 'price_vs_2019_market_vs_q7', count(*)
+FROM (SELECT DISTINCT corridor, year, market_avg_price_eur, market_index_2019_100 FROM mart.rpt_price_vs_2019) r
+FULL JOIN (SELECT * FROM mart.v_q7_price_index WHERE operator_code = 'TOTAL') q
+       ON q.corridor_key = r.corridor AND q.year = r.year
+WHERE r.corridor IS NULL OR q.corridor_key IS NULL
+   OR r.market_avg_price_eur  IS DISTINCT FROM q.avg_price_apr_sep
+   OR r.market_index_2019_100 IS DISTINCT FROM q.index_vs_renfe_2019;
+
+-- Power BI lists only plain views: every rpt_* must be one
+INSERT INTO rpt_result
+SELECT 'rpt_are_plain_views', count(*) FROM pg_matviews
+WHERE schemaname = 'mart' AND matviewname LIKE 'rpt\_%';
 
 -- rpt_supply_by_hour
 INSERT INTO rpt_result

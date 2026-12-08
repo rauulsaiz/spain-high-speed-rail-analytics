@@ -8,14 +8,19 @@
 --                                       train x scrape day (as Q1 b)
 --            pct_trains_without_promo   % of train x scrape days with no
 --                                       Turista Promo on offer (as Q1 b)
---          MATERIALIZED: it scans the 7.5 M-row price fact (> 5 s as a view).
---          Refresh by re-running this file after the mart is rebuilt.
+--          MATERIALIZED as mart.mv_booking_curve: it scans the 7.5 M-row price
+--          fact (> 5 s as a view). mart.rpt_booking_curve is a plain view on
+--          it, because the Power BI PostgreSQL connector does not list
+--          materialized views. After rebuilding the mart, re-run this file
+--          (or REFRESH MATERIALIZED VIEW mart.mv_booking_curve).
 -- Inputs:  mart.fact_ticket_price and dimensions
--- Output:  mart.rpt_booking_curve (materialized view)
+-- Output:  mart.mv_booking_curve (materialized), mart.rpt_booking_curve (view)
 -- =============================================================================
 
+DROP VIEW IF EXISTS mart.rpt_booking_curve;
 DROP MATERIALIZED VIEW IF EXISTS mart.rpt_booking_curve;
-CREATE MATERIALIZED VIEW mart.rpt_booking_curve AS
+DROP MATERIALIZED VIEW IF EXISTS mart.mv_booking_curve;
+CREATE MATERIALIZED VIEW mart.mv_booking_curve AS
 WITH obs AS (
     SELECT c.corridor_sk, c.corridor_key, f.direction, f.departure_ts, f.scrape_date_key,
            f.days_ahead_calendar AS d, f.price_eur,
@@ -66,3 +71,5 @@ SELECT td.corridor_sk,
        p.n                                                                 AS promo_price_observations,
        td.n                                                                AS train_day_observations
 FROM td JOIN promo p USING (corridor_sk, b);
+
+CREATE VIEW mart.rpt_booking_curve AS SELECT * FROM mart.mv_booking_curve;

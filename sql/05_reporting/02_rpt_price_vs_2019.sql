@@ -8,13 +8,24 @@
 --            price_index_2019_100 avg_price_eur / base x 100 (NULL for Malaga
 --                                 and Alicante: no 2019 base)
 --            operator_group       Iryo on MAD-ALC = 'OTHERS' (marginal)
---          MATERIALIZED: the 2019 base scans the price fact (> 5 s as a view).
--- Inputs:  mart.fact_ticket_price, mart.fact_price_month and dimensions
--- Output:  mart.rpt_price_vs_2019 (materialized view)
+--            market_avg_price_eur, market_index_2019_100
+--                                 CNMC all-operator average for the same
+--                                 route x year (fact_price_month_market);
+--                                 repeated on each operator row, not a row
+--          MATERIALIZED as mart.mv_price_vs_2019 (the 2019 base scans the price
+--          fact, > 5 s as a view). mart.rpt_price_vs_2019 is a plain view on
+--          it, because the Power BI PostgreSQL connector does not list
+--          materialized views. After rebuilding the mart, re-run this file
+--          (or REFRESH MATERIALIZED VIEW mart.mv_price_vs_2019).
+-- Inputs:  mart.fact_ticket_price, mart.fact_price_month,
+--          mart.fact_price_month_market and dimensions
+-- Output:  mart.mv_price_vs_2019 (materialized), mart.rpt_price_vs_2019 (view)
 -- =============================================================================
 
+DROP VIEW IF EXISTS mart.rpt_price_vs_2019;
 DROP MATERIALIZED VIEW IF EXISTS mart.rpt_price_vs_2019;
-CREATE MATERIALIZED VIEW mart.rpt_price_vs_2019 AS
+DROP MATERIALIZED VIEW IF EXISTS mart.mv_price_vs_2019;
+CREATE MATERIALIZED VIEW mart.mv_price_vs_2019 AS
 WITH k AS (
     SELECT c.corridor_key, f.departure_date_key, f.scrape_date_key, f.departure_ts, f.direction,
            avg(f.price_eur) AS p_train
@@ -46,6 +57,13 @@ cnmc AS (
     JOIN mart.dim_operator o USING (operator_sk)
     WHERE d.month BETWEEN 4 AND 9
     GROUP BY 1, 2, 3, 4, 5, 6, 7
+),
+mkt AS (
+    SELECT m.corridor_sk, d.year, avg(m.avg_price_eur) AS price
+    FROM mart.fact_price_month_market m
+    JOIN mart.dim_date d ON d.date_key = m.month_date_key
+    WHERE d.month BETWEEN 4 AND 9
+    GROUP BY 1, 2
 )
 SELECT n.corridor_sk,
        n.corridor_key                                       AS corridor,
@@ -59,5 +77,11 @@ SELECT n.corridor_sk,
        n.n_months                                           AS months_covered,
        round(n.price, 2)                                    AS avg_price_eur,
        round(b.renfe_2019, 2)                               AS renfe_2019_base_eur,
-       round(100 * n.price / b.renfe_2019, 1)               AS price_index_2019_100
-FROM cnmc n LEFT JOIN base b USING (corridor_key);
+       round(100 * n.price / b.renfe_2019, 1)               AS price_index_2019_100,
+       round(m.price, 2)                                    AS market_avg_price_eur,
+       round(100 * m.price / b.renfe_2019, 1)               AS market_index_2019_100
+FROM cnmc n
+LEFT JOIN base b USING (corridor_key)
+LEFT JOIN mkt  m USING (corridor_sk, year);
+
+CREATE VIEW mart.rpt_price_vs_2019 AS SELECT * FROM mart.mv_price_vs_2019;
