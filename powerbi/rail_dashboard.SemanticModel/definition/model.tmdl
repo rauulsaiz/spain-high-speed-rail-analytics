@@ -1,0 +1,32 @@
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-ES
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["rpt_market_quarter","rpt_supply_by_hour","bridge_operator_corridor_entry","dim_corridor","dim_date","dim_operator","fact_corridor_quarter","fact_corridor_revenue_quarter","fact_price_month","fact_service","rpt_booking_curve","rpt_price_vs_2019","fact_price_month_market","_Measures"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table rpt_market_quarter
+ref table rpt_supply_by_hour
+ref table bridge_operator_corridor_entry
+ref table dim_corridor
+ref table dim_date
+ref table dim_operator
+ref table fact_corridor_quarter
+ref table fact_corridor_revenue_quarter
+ref table fact_price_month
+ref table fact_service
+ref table rpt_booking_curve
+ref table rpt_price_vs_2019
+ref table fact_price_month_market
+ref table _Measures
+
+ref cultureInfo es-ES
+

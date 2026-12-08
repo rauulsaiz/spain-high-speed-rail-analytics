@@ -1,0 +1,146 @@
+table dim_date
+	dataCategory: Time
+	lineageTag: d00fd434-b753-4920-827c-4d12537f476b
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2e990062-ed9a-4877-a4cf-90559b4a6892
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 32cadad7-f82b-43a9-b0e3-4f99e20824fc
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 85b35086-c100-41a1-b8dd-121e5401ec8c
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 3d1a245e-bb72-42bf-b213-e121662e339f
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter_label
+		dataType: string
+		lineageTag: f52791f4-a48e-43b7-b63f-b86aae58de7a
+		summarizeBy: none
+		sourceColumn: quarter_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b67179e3-9a10-4812-930c-53963dfbe649
+		summarizeBy: none
+		sourceColumn: quarter_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: 1842fd41-7366-42cb-90e2-ed975c30fa88
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: cb3e91a9-7de8-40c3-9df2-353ef14b7806
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column month_name
+		dataType: string
+		lineageTag: 2bcae8b0-240a-4985-a0dc-4b21baa4ccde
+		summarizeBy: none
+		sourceColumn: month_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column iso_dow
+		dataType: int64
+		formatString: 0
+		lineageTag: 49921759-ba7c-43bf-9815-83dcd8225f9c
+		summarizeBy: sum
+		sourceColumn: iso_dow
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_name
+		dataType: string
+		lineageTag: b261a4f9-c1d3-43a5-a261-3c9cd40097c0
+		summarizeBy: none
+		sourceColumn: day_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 44ce5a22-a32b-4d80-8d89-f37cf22f2cac
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_holiday
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f59c643a-9608-49d5-969b-61fb56186fa7
+		summarizeBy: none
+		sourceColumn: is_holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_easter
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8cc8b6a4-9652-4254-b6d0-cf115b13f096
+		summarizeBy: none
+		sourceColumn: is_easter
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_dim_date = Origen{[Schema="mart",Item="dim_date"]}[Data]
+				in
+				    mart_dim_date
+
+	annotation PBI_ResultType = Table
+

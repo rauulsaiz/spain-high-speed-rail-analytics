@@ -1,0 +1,142 @@
+table rpt_price_vs_2019
+	lineageTag: 80233792-4d6d-49cd-80ee-afe1fac46aa9
+
+	column corridor_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 576b4a25-a6d4-4635-8dcc-b6637e53c89a
+		summarizeBy: sum
+		sourceColumn: corridor_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column corridor
+		dataType: string
+		lineageTag: ee6c62f9-c36f-4902-ba71-fceab247fdbd
+		summarizeBy: none
+		sourceColumn: corridor
+
+		annotation SummarizationSetBy = Automatic
+
+	column route_name
+		dataType: string
+		lineageTag: 9786b197-9e06-479b-a6c5-c41d87c52c89
+		summarizeBy: none
+		sourceColumn: route_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6e8b2ef2-67c9-4c12-9c9a-947e88d70170
+		summarizeBy: sum
+		sourceColumn: operator_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_code
+		dataType: string
+		lineageTag: 1d976ee8-f25a-4ece-8e98-6b71a17aafff
+		summarizeBy: none
+		sourceColumn: operator_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_name
+		dataType: string
+		lineageTag: b8954ddd-722f-46cd-8f99-5c6688875748
+		summarizeBy: none
+		sourceColumn: operator_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_group
+		dataType: string
+		lineageTag: 245344db-69a6-445a-aa79-03d5ce32cd23
+		summarizeBy: none
+		sourceColumn: operator_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 1f364e7c-7c59-45c8-b211-3beb5658edd7
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column months_covered
+		dataType: int64
+		formatString: 0
+		lineageTag: fd76e2d5-c4d6-4c50-82e0-ec454a8e7327
+		summarizeBy: sum
+		sourceColumn: months_covered
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_price_eur
+		dataType: double
+		lineageTag: 3c818441-5a4a-4094-b3e9-f013361c6ec3
+		summarizeBy: sum
+		sourceColumn: avg_price_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column renfe_2019_base_eur
+		dataType: double
+		lineageTag: bdbe7619-8ae9-498f-87ab-edb7d289e421
+		summarizeBy: sum
+		sourceColumn: renfe_2019_base_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column price_index_2019_100
+		dataType: double
+		lineageTag: f195d942-227c-457a-9ec0-1453c3c55644
+		summarizeBy: sum
+		sourceColumn: price_index_2019_100
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column market_avg_price_eur
+		dataType: double
+		lineageTag: 94bf559b-97ed-4a92-bf2f-e4adbfbe0cf7
+		summarizeBy: sum
+		sourceColumn: market_avg_price_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column market_index_2019_100
+		dataType: double
+		lineageTag: 261df50f-5bba-4624-afd7-111154fd3dcf
+		summarizeBy: sum
+		sourceColumn: market_index_2019_100
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition rpt_price_vs_2019 = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_rpt_price_vs_2019 = Origen{[Schema="mart",Item="rpt_price_vs_2019"]}[Data]
+				in
+				    mart_rpt_price_vs_2019
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,126 @@
+table _Measures
+	lineageTag: 6f1c2a3e-5b7d-4e8f-9a01-2b3c4d5e6f70
+
+	/// Passengers carried (CNMC, company level). Sum of fact_corridor_quarter[passengers].
+	measure Passengers = SUM ( fact_corridor_quarter[passengers] )
+		formatString: #,0
+		displayFolder: Market
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000001
+
+	/// Passengers / passengers of all operators (company level) in the same corridor and period. Ratio of sums. Use with a corridor in context; across all corridors it is the national share.
+	measure 'Market Share' =
+			DIVIDE (
+			    [Passengers],
+			    CALCULATE (
+			        [Passengers],
+			        REMOVEFILTERS ( dim_operator ),
+			        dim_operator[level] = "company"
+			    )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Market
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000002
+
+	/// Passenger-km / seat-km (CNMC). Ratio of sums, not an average of row load factors.
+	measure 'Load Factor' =
+			DIVIDE (
+			    SUM ( fact_corridor_quarter[passenger_km] ),
+			    SUM ( fact_corridor_quarter[seat_km] )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Market
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000003
+
+	/// Passengers in the same period one year earlier (DATEADD on dim_date). Blank before the first CNMC quarter and in an operator's first year on a corridor.
+	measure 'Passengers PY' = CALCULATE ( [Passengers], DATEADD ( dim_date[date], -1, YEAR ) )
+		formatString: #,0
+		displayFolder: Market
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000004
+
+	/// Year-on-year growth in passengers: (Passengers - Passengers PY) / Passengers PY. Blank when there is no prior year.
+	measure 'YoY Growth' = DIVIDE ( [Passengers] - [Passengers PY], [Passengers PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Market
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000005
+
+	/// Change in market share versus the same period one year earlier, in percentage points. Blank when there is no prior-year share.
+	measure 'Share Δ pp' =
+			VAR ShareNow = [Market Share]
+			VAR SharePY = CALCULATE ( [Market Share], DATEADD ( dim_date[date], -1, YEAR ) )
+			RETURN
+			    IF ( NOT ISBLANK ( SharePY ), ( ShareNow - SharePY ) * 100 )
+		formatString: +0.0" pp";-0.0" pp";0.0" pp"
+		displayFolder: Market
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000006
+
+	/// Mean CNMC basic-ticket price (EUR, VAT included) over the route x brand x month rows in context. Simple mean of monthly prices, as in rpt_price_vs_2019[avg_price_eur].
+	measure 'Avg Price' =
+			DIVIDE (
+			    SUM ( fact_price_month[avg_price_eur] ),
+			    COUNTROWS ( fact_price_month )
+			)
+		formatString: #,0.00 €
+		displayFolder: Pricing
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000007
+
+	/// CNMC all-operator average price (EUR, VAT included) over the route x month rows in context. Simple mean of monthly prices; operator filters do not apply (the table has no operator).
+	measure 'Market Avg Price' =
+			DIVIDE (
+			    SUM ( fact_price_month_market[avg_price_eur] ),
+			    COUNTROWS ( fact_price_month_market )
+			)
+		formatString: #,0.00 €
+		displayFolder: Pricing
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000008
+
+	/// Apr-Sep price as an index of Renfe's 2019 AVE Promo price on the same route (2019 = 100), from rpt_price_vs_2019. Use with one route, operator and year in context; blank for Malaga and Alicante (no 2019 base).
+	measure 'Price Index vs 2019' = MAX ( rpt_price_vs_2019[price_index_2019_100] )
+		formatString: 0.0
+		displayFolder: Pricing
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000009
+
+	/// Estimated seats per day (average weekday, MERITS 2026 timetables x CNMC seats per train).
+	measure 'Seats per Day' = SUM ( rpt_supply_by_hour[seats_per_day] )
+		formatString: #,0
+		displayFolder: Supply
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000010
+
+	/// Trains per day (average weekday, MERITS 2026 timetables).
+	measure 'Trains per Day' = SUM ( rpt_supply_by_hour[trains_per_day] )
+		formatString: #,0.0
+		displayFolder: Supply
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000011
+
+	/// Operator's share of the seats offered in the corridor and time band in context: Seats per Day / Seats per Day of all operators. Ratio of sums, as rpt_supply_by_hour[pct_of_band_seats].
+	measure 'Seat Share by Band' =
+			DIVIDE (
+			    [Seats per Day],
+			    CALCULATE (
+			        [Seats per Day],
+			        REMOVEFILTERS ( dim_operator ),
+			        REMOVEFILTERS (
+			            rpt_supply_by_hour[operator_sk],
+			            rpt_supply_by_hour[operator_code],
+			            rpt_supply_by_hour[operator_name],
+			            rpt_supply_by_hour[operator_group]
+			        )
+			    )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Supply
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000012
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000099
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "Value", BLANK () )
+

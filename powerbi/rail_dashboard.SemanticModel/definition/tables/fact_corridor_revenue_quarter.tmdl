@@ -1,0 +1,44 @@
+table fact_corridor_revenue_quarter
+	lineageTag: 0efc69ae-15a8-47bc-81da-7d69011a6330
+
+	column quarter_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 91cb99ce-7822-4a92-ac82-4782e1daa659
+		summarizeBy: none
+		sourceColumn: quarter_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column corridor_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 83f01cf8-6ddf-4474-a161-6c89d47b300e
+		summarizeBy: none
+		sourceColumn: corridor_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue_eur
+		dataType: double
+		lineageTag: d5c3cda5-7b04-4e39-a8b5-f1d594a04c5c
+		summarizeBy: sum
+		sourceColumn: revenue_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_corridor_revenue_quarter = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_fact_corridor_revenue_quarter = Origen{[Schema="mart",Item="fact_corridor_revenue_quarter"]}[Data]
+				in
+				    mart_fact_corridor_revenue_quarter
+
+	annotation PBI_ResultType = Table
+

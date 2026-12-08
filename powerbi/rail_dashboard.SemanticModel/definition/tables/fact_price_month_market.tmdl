@@ -1,0 +1,44 @@
+table fact_price_month_market
+	lineageTag: 47d32bff-e919-43b7-9db6-60327590ed3f
+
+	column month_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b66e2baf-f864-4676-8e6b-0ca3c867d196
+		summarizeBy: none
+		sourceColumn: month_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column corridor_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e756bfad-fbbc-4b2c-8108-c452296c9a68
+		summarizeBy: none
+		sourceColumn: corridor_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_price_eur
+		dataType: double
+		lineageTag: 35241391-f8e5-4783-9293-2292ff0f384b
+		summarizeBy: sum
+		sourceColumn: avg_price_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_price_month_market = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_fact_price_month_market = Origen{[Schema="mart",Item="fact_price_month_market"]}[Data]
+				in
+				    mart_fact_price_month_market
+
+	annotation PBI_ResultType = Table
+

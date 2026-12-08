@@ -1,0 +1,87 @@
+relationship 6da9091a-7804-50bb-9f88-852848b2e175
+	fromColumn: rpt_booking_curve.corridor_sk
+	toColumn: dim_corridor.corridor_sk
+
+relationship a97047d7-83b1-5bf0-9dc3-a9bc7663a761
+	fromColumn: rpt_price_vs_2019.corridor_sk
+	toColumn: dim_corridor.corridor_sk
+
+relationship 25642f5e-1e6b-5037-98ee-8bb0ea809183
+	fromColumn: rpt_price_vs_2019.operator_sk
+	toColumn: dim_operator.operator_sk
+
+relationship 15097012-7d19-545a-815d-87e09374a9dd
+	fromColumn: rpt_supply_by_hour.corridor_sk
+	toColumn: dim_corridor.corridor_sk
+
+relationship d8d04ee4-d6ea-50b0-b06a-82bb1cf38369
+	fromColumn: rpt_supply_by_hour.operator_sk
+	toColumn: dim_operator.operator_sk
+
+relationship 9c176b64-6c2a-597d-951f-b804c174f43c
+	fromColumn: rpt_market_quarter.corridor_sk
+	toColumn: dim_corridor.corridor_sk
+
+relationship bf15ac8b-3f8f-5942-92ae-784e8b903b0e
+	fromColumn: rpt_market_quarter.operator_sk
+	toColumn: dim_operator.operator_sk
+
+relationship c28acd80-5579-5b1d-a6d8-880333c740b2
+	fromColumn: rpt_market_quarter.quarter_date_key
+	toColumn: dim_date.date_key
+
+relationship c814a507-4291-5fb5-b999-8a4edb7bf6a2
+	fromColumn: fact_corridor_quarter.quarter_date_key
+	toColumn: dim_date.date_key
+
+relationship d0545612-f385-55ee-bede-a4965b3813fc
+	fromColumn: fact_corridor_quarter.corridor_sk
+	toColumn: dim_corridor.corridor_sk
+
+relationship f499d2f8-7f7b-53f1-bfcf-ee3fd9e944b6
+	fromColumn: fact_corridor_quarter.operator_sk
+	toColumn: dim_operator.operator_sk
+
+relationship 82c63938-3aa3-5e05-8910-c23dfff0e166
+	fromColumn: fact_corridor_revenue_quarter.quarter_date_key
+	toColumn: dim_date.date_key
+
+relationship 639500c0-f726-5319-b3d7-022da8c4672b
+	fromColumn: fact_corridor_revenue_quarter.corridor_sk
+	toColumn: dim_corridor.corridor_sk
+
+relationship 4c48d822-0a42-5746-91de-a8de87e1dd69
+	fromColumn: fact_price_month.month_date_key
+	toColumn: dim_date.date_key
+
+relationship 59f75c0f-13d0-588c-ac85-963b65331ccb
+	fromColumn: fact_price_month.corridor_sk
+	toColumn: dim_corridor.corridor_sk
+
+relationship 1bf52e12-02f3-51d2-86e5-b87580ae2dae
+	fromColumn: fact_price_month.operator_sk
+	toColumn: dim_operator.operator_sk
+
+relationship 02b6124c-dbdc-5f28-8790-1f8f9cacfaeb
+	fromColumn: fact_price_month_market.month_date_key
+	toColumn: dim_date.date_key
+
+relationship 2b99c0d1-48d2-5d87-93d4-1711bc862112
+	fromColumn: fact_price_month_market.corridor_sk
+	toColumn: dim_corridor.corridor_sk
+
+relationship 28e60747-2fb8-5f4c-8be1-1ceb0ee70142
+	fromColumn: fact_service.corridor_sk
+	toColumn: dim_corridor.corridor_sk
+
+relationship c5051cd7-637d-5f9c-8d41-b1fb8383a1ab
+	fromColumn: fact_service.operator_sk
+	toColumn: dim_operator.operator_sk
+
+relationship c5ea122f-c0ef-566f-b6a5-187d8ba23d55
+	fromColumn: bridge_operator_corridor_entry.corridor_sk
+	toColumn: dim_corridor.corridor_sk
+
+relationship 1030cd76-d213-50a1-8c81-4e5b92203b38
+	fromColumn: bridge_operator_corridor_entry.operator_sk
+	toColumn: dim_operator.operator_sk

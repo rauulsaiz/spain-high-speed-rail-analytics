@@ -1,0 +1,148 @@
+table fact_service
+	lineageTag: 72bf4370-5af6-469b-bc5e-88e7cd9d378a
+
+	column service_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 20c57a74-b70f-433d-8d45-9fe52ae8316e
+		summarizeBy: sum
+		sourceColumn: service_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		lineageTag: bce344f9-5f36-46ff-aa4c-d89445ea6132
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 24638519-ff50-4b97-a91a-ac3ee50611a9
+		summarizeBy: none
+		sourceColumn: operator_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column corridor_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e038ccf0-ec1d-496b-8fc8-9a3b6359a487
+		summarizeBy: none
+		sourceColumn: corridor_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column direction
+		dataType: string
+		lineageTag: 2d5729a4-f64a-4c0c-b92e-2aad05fc91ee
+		summarizeBy: none
+		sourceColumn: direction
+
+		annotation SummarizationSetBy = Automatic
+
+	column iso_dow
+		dataType: int64
+		formatString: 0
+		lineageTag: 56e63b12-d7ab-4e7a-a5e7-c36303ea6762
+		summarizeBy: sum
+		sourceColumn: iso_dow
+
+		annotation SummarizationSetBy = Automatic
+
+	column departure_hour
+		dataType: int64
+		formatString: 0
+		lineageTag: 88a85b4f-40db-4f12-903e-cffb1966a5e2
+		summarizeBy: sum
+		sourceColumn: departure_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column period_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0e96ed30-b0ea-44ff-958c-63ac31d51ff7
+		summarizeBy: none
+		sourceColumn: period_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column period_end
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0ebde9e0-ed68-4c57-8558-561c1aaec00e
+		summarizeBy: none
+		sourceColumn: period_end
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column train_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 0dcc5881-dca8-4c3e-ba6f-fcbd155c64d8
+		summarizeBy: sum
+		sourceColumn: train_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 0738e378-e2b9-448a-8311-77d620e629c3
+		summarizeBy: sum
+		sourceColumn: n_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_trains_per_day
+		dataType: double
+		lineageTag: 360f6487-ece0-47e9-b395-b8738c8b2843
+		summarizeBy: sum
+		sourceColumn: avg_trains_per_day
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column seats_per_train
+		dataType: double
+		lineageTag: f32262fe-d9da-4e04-a6c0-2e388f046c78
+		summarizeBy: sum
+		sourceColumn: seats_per_train
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column est_seats_per_day
+		dataType: double
+		lineageTag: 55ac1938-d284-46a5-a95f-bca796f41269
+		summarizeBy: sum
+		sourceColumn: est_seats_per_day
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_service = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_fact_service = Origen{[Schema="mart",Item="fact_service"]}[Data]
+				in
+				    mart_fact_service
+
+	annotation PBI_ResultType = Table
+

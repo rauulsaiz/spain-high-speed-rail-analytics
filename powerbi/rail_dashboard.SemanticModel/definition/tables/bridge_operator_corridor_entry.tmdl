@@ -1,0 +1,64 @@
+table bridge_operator_corridor_entry
+	lineageTag: a0fd800d-d747-4554-b08a-7a3de8a001aa
+
+	column operator_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fa7546b2-2ece-49d9-91db-8189166feb17
+		summarizeBy: none
+		sourceColumn: operator_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column corridor_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 57e092a1-c4e0-4f62-b035-b3ddeb3fa993
+		summarizeBy: none
+		sourceColumn: corridor_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column entry_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 77a2b575-b72b-4996-8a63-011cae2b42a1
+		summarizeBy: none
+		sourceColumn: entry_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column exit_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7cd95fab-386c-457f-9664-d0a042b934f1
+		summarizeBy: none
+		sourceColumn: exit_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column source
+		dataType: string
+		lineageTag: 2ae5523d-ab40-4f3f-835f-3d0b3bf6357b
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	partition bridge_operator_corridor_entry = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_bridge_operator_corridor_entry = Origen{[Schema="mart",Item="bridge_operator_corridor_entry"]}[Data]
+				in
+				    mart_bridge_operator_corridor_entry
+
+	annotation PBI_ResultType = Table
+

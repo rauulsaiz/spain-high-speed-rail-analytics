@@ -1,0 +1,189 @@
+table rpt_market_quarter
+	lineageTag: 9ca9be0c-1a74-4ca8-889b-8cbf8bda5b5d
+
+	column quarter_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 35a94fa5-c2f1-4707-9c84-b2d846b30907
+		summarizeBy: sum
+		sourceColumn: quarter_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 05eaebe5-a1c3-49c3-93c6-976a750ca6dd
+		summarizeBy: none
+		sourceColumn: quarter_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column quarter_label
+		dataType: string
+		lineageTag: 76a039d6-bcc8-4ce9-9bda-609b449b8bb1
+		summarizeBy: none
+		sourceColumn: quarter_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 26a9d3ef-5696-48a8-bf4e-633060f4676b
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column corridor_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3ba6e2f9-f3d4-49bc-9615-6cc21a5b14cd
+		summarizeBy: sum
+		sourceColumn: corridor_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column corridor
+		dataType: string
+		lineageTag: 4d555e9b-6c28-479f-b8b9-27d42e5949e3
+		summarizeBy: none
+		sourceColumn: corridor
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6d74c6a0-50f9-45d5-9b29-6fe92770711e
+		summarizeBy: sum
+		sourceColumn: operator_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_code
+		dataType: string
+		lineageTag: b30a1d65-f00a-4939-806b-926f04774e42
+		summarizeBy: none
+		sourceColumn: operator_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_name
+		dataType: string
+		lineageTag: e6e8fc71-9083-46c2-adba-605ea48bc97d
+		summarizeBy: none
+		sourceColumn: operator_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_group
+		dataType: string
+		lineageTag: 4de22bb6-c6e4-49c4-8591-68f7b76041f8
+		summarizeBy: none
+		sourceColumn: operator_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column passengers
+		dataType: double
+		lineageTag: df634681-f073-4328-adb3-4ff20ae69de5
+		summarizeBy: sum
+		sourceColumn: passengers
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column seats_offered
+		dataType: double
+		lineageTag: a362c63a-9da1-45d4-a02d-1022a530c44d
+		summarizeBy: sum
+		sourceColumn: seats_offered
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column passenger_km
+		dataType: double
+		lineageTag: 90fe63cd-e696-44a4-9f5a-d19d24f64284
+		summarizeBy: sum
+		sourceColumn: passenger_km
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column seat_km
+		dataType: double
+		lineageTag: 16c9de52-adc2-4155-aa29-3e2a028d0e7f
+		summarizeBy: sum
+		sourceColumn: seat_km
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column load_factor_pct
+		dataType: double
+		lineageTag: 94ac2e4c-9ab9-4d58-ad07-a34032c6d689
+		summarizeBy: sum
+		sourceColumn: load_factor_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column market_share_pct
+		dataType: double
+		lineageTag: 6d6025e3-9c47-46c7-95ab-b9a0cd5f65d2
+		summarizeBy: sum
+		sourceColumn: market_share_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column entrants_present
+		dataType: string
+		lineageTag: ac147c89-29c1-4e2d-a827-3a53360873ad
+		summarizeBy: none
+		sourceColumn: entrants_present
+
+		annotation SummarizationSetBy = Automatic
+
+	column period
+		dataType: string
+		lineageTag: c7a560a8-e01f-49b9-9f06-771208252cde
+		summarizeBy: none
+		sourceColumn: period
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_is_active_entrant
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6fd83a2a-68a3-4221-b268-24168286767b
+		summarizeBy: none
+		sourceColumn: operator_is_active_entrant
+
+		annotation SummarizationSetBy = Automatic
+
+	partition rpt_market_quarter = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_rpt_market_quarter = Origen{[Schema="mart",Item="rpt_market_quarter"]}[Data]
+				in
+				    mart_rpt_market_quarter
+
+	annotation PBI_ResultType = Table
+

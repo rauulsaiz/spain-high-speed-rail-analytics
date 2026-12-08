@@ -1,0 +1,115 @@
+table rpt_supply_by_hour
+	lineageTag: 0a403872-eb40-4030-a460-04ac9c264c58
+
+	column corridor_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5ad6c019-190c-4334-8628-8c6f87af9be2
+		summarizeBy: sum
+		sourceColumn: corridor_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column corridor
+		dataType: string
+		lineageTag: c52eede2-2a9f-42e5-8238-a31cf8f832dc
+		summarizeBy: none
+		sourceColumn: corridor
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d2f9fec6-4b9b-4b16-b2ed-d436409468ef
+		summarizeBy: sum
+		sourceColumn: operator_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_code
+		dataType: string
+		lineageTag: 449760d3-294b-4ef0-95c0-6b4ea23c96d9
+		summarizeBy: none
+		sourceColumn: operator_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_name
+		dataType: string
+		lineageTag: 58d2b2ff-bd13-4872-86e3-55703de65399
+		summarizeBy: none
+		sourceColumn: operator_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_group
+		dataType: string
+		lineageTag: 390255a9-af2b-45ff-8b1b-e8d75b30053f
+		summarizeBy: none
+		sourceColumn: operator_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_band_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ac7f460a-f114-4d4d-b2c6-837e97eb6c1c
+		summarizeBy: sum
+		sourceColumn: time_band_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_band
+		dataType: string
+		sortByColumn: time_band_sort
+		lineageTag: a591c28b-eab3-4a6b-9d71-7d11665ffd5b
+		summarizeBy: none
+		sourceColumn: time_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column trains_per_day
+		dataType: double
+		lineageTag: 5f756906-f574-49fd-9573-19ad25a8dcc1
+		summarizeBy: sum
+		sourceColumn: trains_per_day
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column seats_per_day
+		dataType: double
+		lineageTag: 7214659c-d8a3-48d3-9776-1118c5a18368
+		summarizeBy: sum
+		sourceColumn: seats_per_day
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_of_band_seats
+		dataType: double
+		lineageTag: 47eea015-4c19-4969-9487-36e59ff2ec6d
+		summarizeBy: sum
+		sourceColumn: pct_of_band_seats
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition rpt_supply_by_hour = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_rpt_supply_by_hour = Origen{[Schema="mart",Item="rpt_supply_by_hour"]}[Data]
+				in
+				    mart_rpt_supply_by_hour
+
+	annotation PBI_ResultType = Table
+

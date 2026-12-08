@@ -1,0 +1,99 @@
+table rpt_booking_curve
+	lineageTag: 14806c2b-9a45-4448-8bc9-4416b64e9311
+
+	column corridor_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a3100fa0-b66f-4e6b-a23c-20b9f0188432
+		summarizeBy: sum
+		sourceColumn: corridor_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column corridor
+		dataType: string
+		lineageTag: 96b48d1a-c2f3-464c-a992-532c4be85826
+		summarizeBy: none
+		sourceColumn: corridor
+
+		annotation SummarizationSetBy = Automatic
+
+	column bucket_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3b0fdc5a-d463-4ac0-a02c-24f7d9022bd1
+		summarizeBy: sum
+		sourceColumn: bucket_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_ahead_bucket
+		dataType: string
+		sortByColumn: bucket_sort
+		lineageTag: 0e2ce856-4671-45dd-b709-6372a43fb2b4
+		summarizeBy: none
+		sourceColumn: days_ahead_bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column median_promo_price_eur
+		dataType: double
+		lineageTag: 0698ff66-1ff3-43b2-af43-ebe0c5d46183
+		summarizeBy: sum
+		sourceColumn: median_promo_price_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column median_cheapest_offer_eur
+		dataType: double
+		lineageTag: 871c67a9-158d-41c2-abb5-2fb0cd8ab076
+		summarizeBy: sum
+		sourceColumn: median_cheapest_offer_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_trains_without_promo
+		dataType: double
+		lineageTag: aa28afef-97ea-4bcf-9d47-5aea6f4b61c0
+		summarizeBy: sum
+		sourceColumn: pct_trains_without_promo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column promo_price_observations
+		dataType: int64
+		formatString: 0
+		lineageTag: 228a78fe-04a7-4f30-abfe-c4185e0a5fd4
+		summarizeBy: sum
+		sourceColumn: promo_price_observations
+
+		annotation SummarizationSetBy = Automatic
+
+	column train_day_observations
+		dataType: int64
+		formatString: 0
+		lineageTag: 90ef2e63-87fb-4cba-9242-aeead5f6dee4
+		summarizeBy: sum
+		sourceColumn: train_day_observations
+
+		annotation SummarizationSetBy = Automatic
+
+	partition rpt_booking_curve = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_rpt_booking_curve = Origen{[Schema="mart",Item="rpt_booking_curve"]}[Data]
+				in
+				    mart_rpt_booking_curve
+
+	annotation PBI_ResultType = Table
+

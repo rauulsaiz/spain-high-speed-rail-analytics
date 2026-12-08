@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "rail_dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8c9841ed-c661-4f17-a357-a72028b8b448"
+  }
+}

@@ -1,0 +1,94 @@
+table fact_corridor_quarter
+	lineageTag: d4733b4f-a18f-4573-ae02-6428dffa337c
+
+	column quarter_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a861a1e4-19b5-4382-af2d-8f4e3e788388
+		summarizeBy: none
+		sourceColumn: quarter_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column corridor_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d2f5ff4d-ce05-4125-854d-b8fcdd97140b
+		summarizeBy: none
+		sourceColumn: corridor_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 58be1166-309f-44b1-be1e-5303ff73d475
+		summarizeBy: none
+		sourceColumn: operator_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column passengers
+		dataType: double
+		lineageTag: 487e08af-c041-44e0-8857-dcb321490865
+		summarizeBy: sum
+		sourceColumn: passengers
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column seats_offered
+		dataType: double
+		lineageTag: 7a32d44c-d611-4e57-b390-0d78838cc0e4
+		summarizeBy: sum
+		sourceColumn: seats_offered
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column passenger_km
+		dataType: double
+		lineageTag: 5e49fc18-5bd3-4b11-97bb-ccd976174af0
+		summarizeBy: sum
+		sourceColumn: passenger_km
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column seat_km
+		dataType: double
+		lineageTag: ef608772-8004-42fd-a0d6-b5b5e69109c4
+		summarizeBy: sum
+		sourceColumn: seat_km
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column train_km
+		dataType: double
+		lineageTag: 2deb957a-22b6-441b-9411-b468774fcf56
+		summarizeBy: sum
+		sourceColumn: train_km
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_corridor_quarter = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_fact_corridor_quarter = Origen{[Schema="mart",Item="fact_corridor_quarter"]}[Data]
+				in
+				    mart_fact_corridor_quarter
+
+	annotation PBI_ResultType = Table
+

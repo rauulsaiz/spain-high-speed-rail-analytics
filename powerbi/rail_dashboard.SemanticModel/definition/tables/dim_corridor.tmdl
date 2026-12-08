@@ -1,0 +1,91 @@
+table dim_corridor
+	lineageTag: 6087b0c6-1cf4-4653-acc5-cb2c52606c2c
+
+	column corridor_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 32e720f8-7b74-4f80-afd2-ccec80eee39a
+		summarizeBy: none
+		sourceColumn: corridor_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column corridor_key
+		dataType: string
+		isHidden
+		lineageTag: 0cabaeea-c42d-4ee0-8e2e-0f3666cb6e47
+		summarizeBy: none
+		sourceColumn: corridor_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin_code
+		dataType: string
+		lineageTag: 12cce2bd-411b-4349-a54b-c209fab673fb
+		summarizeBy: none
+		sourceColumn: origin_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column destination_code
+		dataType: string
+		lineageTag: 73e48f63-2211-4a9c-9ab0-7469a1f3e1a1
+		summarizeBy: none
+		sourceColumn: destination_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column cnmc_corridor
+		dataType: string
+		lineageTag: d8b01f32-5a9f-46a1-b841-fc277482e06e
+		summarizeBy: none
+		sourceColumn: cnmc_corridor
+
+		annotation SummarizationSetBy = Automatic
+
+	column cnmc_trayecto
+		dataType: string
+		lineageTag: 030400e8-4d69-4aa6-879a-27c25f3a3375
+		summarizeBy: none
+		sourceColumn: cnmc_trayecto
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_ld_av_corridor
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d09dc8ca-1b67-4427-b941-a37d675e4a77
+		summarizeBy: none
+		sourceColumn: is_ld_av_corridor
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_endpoint_route
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 97197689-d6b3-4564-b1a5-e9320baf56de
+		summarizeBy: none
+		sourceColumn: is_endpoint_route
+
+		annotation SummarizationSetBy = Automatic
+
+	column corridor_label
+		dataType: string
+		lineageTag: f8d5034c-bf6f-4662-a405-73d578f2e206
+		summarizeBy: none
+		sourceColumn: corridor_label
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_corridor = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_dim_corridor = Origen{[Schema="mart",Item="dim_corridor"]}[Data]
+				in
+				    mart_dim_corridor
+
+	annotation PBI_ResultType = Table
+

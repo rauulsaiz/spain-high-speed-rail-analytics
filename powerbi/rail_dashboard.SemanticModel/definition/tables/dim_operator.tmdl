@@ -1,0 +1,83 @@
+table dim_operator
+	lineageTag: cd79bc3e-d5d1-46a9-b438-d223f373b6d1
+
+	column operator_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6305a7bb-9720-4ef6-b0bc-059eb4908973
+		summarizeBy: none
+		sourceColumn: operator_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_code
+		dataType: string
+		lineageTag: 1dc4be84-8f43-4604-b441-383a66765a74
+		summarizeBy: none
+		sourceColumn: operator_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column operator_name
+		dataType: string
+		lineageTag: 27fe4829-583d-4419-844a-ddb88ee7470f
+		summarizeBy: none
+		sourceColumn: operator_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column company
+		dataType: string
+		lineageTag: 6efe27d3-7728-4bbf-aff8-c025b28331d5
+		summarizeBy: none
+		sourceColumn: company
+
+		annotation SummarizationSetBy = Automatic
+
+	column parent_company
+		dataType: string
+		lineageTag: d87dd268-8a35-4759-9d4d-5f147cd51cff
+		summarizeBy: none
+		sourceColumn: parent_company
+
+		annotation SummarizationSetBy = Automatic
+
+	column level
+		dataType: string
+		lineageTag: 91681f38-70eb-4e51-864d-48d6d11fca83
+		summarizeBy: none
+		sourceColumn: level
+
+		annotation SummarizationSetBy = Automatic
+
+	column business_model
+		dataType: string
+		lineageTag: 836c110c-8996-4fb6-b128-9957558866d9
+		summarizeBy: none
+		sourceColumn: business_model
+
+		annotation SummarizationSetBy = Automatic
+
+	column entry_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 81f5cae5-f4ce-4bc8-8f9e-a04d6e659d23
+		summarizeBy: none
+		sourceColumn: entry_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition dim_operator = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost:5432", "rail"),
+				    mart_dim_operator = Origen{[Schema="mart",Item="dim_operator"]}[Data]
+				in
+				    mart_dim_operator
+
+	annotation PBI_ResultType = Table
+

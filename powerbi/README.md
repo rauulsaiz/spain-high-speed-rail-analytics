@@ -86,35 +86,56 @@ All relationships are many-to-one (*:1) with a single filter direction, from dim
 
 `rpt_price_vs_2019` has `year` instead of a date key. Relate it to `dim_date` only through a year slicer, or not at all.
 
+## Semantic model (PBIP)
+
+The report is saved as a Power BI Project (`rail_dashboard.pbip`), so the model is plain text (TMDL) in `rail_dashboard.SemanticModel/definition/` and can be reviewed in git. `.pbi/localSettings.json` and `.pbi/cache.abf` (the imported data) are git-ignored: open the project and **Refresh** to load the data from PostgreSQL.
+
+Model settings:
+
+- **Auto date/time off** (`__PBI_TimeIntelligenceEnabled = 0`): no hidden `LocalDateTable_*` tables. All time intelligence goes through `dim_date`.
+- **`dim_date` is the date table** (`dataCategory: Time`, key column `date`).
+- **Table names** match the database (`fact_corridor_quarter`, not `mart fact_corridor_quarter`).
+- **22 relationships**, as in the table above: all many-to-one, single direction, dimension → fact or view. `fact_ticket_price` is not imported.
+- **Sorting:** `days_ahead_bucket` by `bucket_sort`, `time_band` by `time_band_sort`.
+- **Hidden:** every `*_sk`, `*_key` and `*_sort` column.
+
 ## Measures
 
-Create these in a `_Measures` table. Ratios are always a ratio of sums, never an average of row percentages, so they stay correct at any level of aggregation.
+All measures are in the `_Measures` table, in three display folders. Ratios are always a ratio of sums with `DIVIDE`, never an average of row percentages, so they stay correct at any level of aggregation. Each measure has a description in the model.
 
-```dax
-Passengers     = SUM ( fact_corridor_quarter[passengers] )
-Passenger km   = SUM ( fact_corridor_quarter[passenger_km] )
-Seat km        = SUM ( fact_corridor_quarter[seat_km] )
-
-Market Share   = DIVIDE ( [Passengers], CALCULATE ( [Passengers], ALL ( dim_operator ) ) )
-Load Factor    = DIVIDE ( [Passenger km], [Seat km] )
-
-Passengers PY  = CALCULATE ( [Passengers], DATEADD ( dim_date[date], -1, YEAR ) )
-YoY Growth     = DIVIDE ( [Passengers] - [Passengers PY], [Passengers PY] )
-Share PY       = CALCULATE ( [Market Share], DATEADD ( dim_date[date], -1, YEAR ) )
-Share Δ pp     = ( [Market Share] - [Share PY] ) * 100
-```
+| Folder | Measure | DAX | Format |
+|---|---|---|---|
+| Market | Passengers | `SUM ( fact_corridor_quarter[passengers] )` | `#,0` |
+| Market | Market Share | `DIVIDE ( [Passengers], CALCULATE ( [Passengers], REMOVEFILTERS ( dim_operator ), dim_operator[level] = "company" ) )` | `0.0%` |
+| Market | Load Factor | `DIVIDE ( SUM ( fact_corridor_quarter[passenger_km] ), SUM ( fact_corridor_quarter[seat_km] ) )` | `0.0%` |
+| Market | Passengers PY | `CALCULATE ( [Passengers], DATEADD ( dim_date[date], -1, YEAR ) )` | `#,0` |
+| Market | YoY Growth | `DIVIDE ( [Passengers] - [Passengers PY], [Passengers PY] )` | `+0.0%` |
+| Market | Share Δ pp | `( [Market Share] − share one year earlier ) × 100`, blank if no prior year | `+0.0 pp` |
+| Pricing | Avg Price | `DIVIDE ( SUM ( fact_price_month[avg_price_eur] ), COUNTROWS ( fact_price_month ) )` | `#,0.00 €` |
+| Pricing | Market Avg Price | same, on `fact_price_month_market` | `#,0.00 €` |
+| Pricing | Price Index vs 2019 | `MAX ( rpt_price_vs_2019[price_index_2019_100] )` | `0.0` |
+| Supply | Seats per Day | `SUM ( rpt_supply_by_hour[seats_per_day] )` | `#,0` |
+| Supply | Trains per Day | `SUM ( rpt_supply_by_hour[trains_per_day] )` | `#,0.0` |
+| Supply | Seat Share by Band | `DIVIDE ( [Seats per Day], CALCULATE ( [Seats per Day], REMOVEFILTERS ( dim_operator ), REMOVEFILTERS ( operator columns of rpt_supply_by_hour ) ) )` | `0.0%` |
 
 Notes:
 
-- `fact_corridor_quarter` holds company-level rows only (Renfe, Ouigo, Iryo), and `dim_operator` has no market-total row, so `ALL ( dim_operator )` gives the corridor total.
-- `dim_operator` mixes levels: `RENFE` (company) in volumes, timetables and Kaggle; `RENFE_AVE` / `RENFE_AVLO` (brand) in CNMC prices. No fact mixes both, but a visual combining two facts by operator should filter on `dim_operator[level]`.
-- Market share is per corridor: use it with a corridor in context. Across all corridors it becomes the national share.
-- The time-intelligence measures need `dim_date` marked as the date table. Facts are keyed on the first day of the quarter, so put `dim_date[year]` and `dim_date[quarter_label]` on the axis.
-- `Passengers PY` is blank before the first CNMC quarter and for an operator's first year on a corridor, so `YoY Growth` is blank there too.
+- **Market Share** removes the operator filter but keeps `dim_operator[level] = "company"`, the level of `fact_corridor_quarter`, so the denominator never mixes Renfe with its brands. It is per corridor: use it with a corridor in context. Across all corridors it is the national share.
+- **Operator levels.** `RENFE` (company) is used in volumes, timetables and Kaggle; `RENFE_AVE` / `RENFE_AVLO` (brand) in CNMC prices. No fact mixes both, but a visual combining two facts by operator should filter on `dim_operator[level]`.
+- **Time intelligence.** Facts are keyed on the first day of the quarter or month: put `dim_date[year]` and `dim_date[quarter_label]` on the axis. `Passengers PY` is blank before the first CNMC quarter and in an operator's first year on a corridor.
+- **Prices.** `Avg Price` and `Market Avg Price` are simple means of monthly prices, as in `rpt_price_vs_2019`; CNMC publishes no volumes per brand to weight them. The market average is a separate table because it cannot be rebuilt from the brand rows.
+- **Price Index vs 2019** reads a pre-computed value: use it with one route, operator and year in context.
 
-**Cross-check with SQL.** For one corridor, operator and quarter, `Market Share` × 100 and `Load Factor` × 100 must equal `rpt_market_quarter[market_share_pct]` and `[load_factor_pct]` (to the 1 decimal SQL rounds to). Do not average `market_share_pct`, `load_factor_pct` or the medians across rows: use the DAX measures for any aggregate.
+**Cross-check with SQL.** For one corridor, operator and quarter, `Market Share`, `Load Factor` and `Seat Share by Band` must equal `market_share_pct`, `load_factor_pct` (`rpt_market_quarter`) and `pct_of_band_seats` (`rpt_supply_by_hour`), to the 1 decimal SQL rounds to. Reference values, MAD-BCN, 2026T2:
 
-For the other views, only simple sums are safe, for example `Seats per Day = SUM ( rpt_supply_by_hour[seats_per_day] )`.
+| Operator | Passengers | Market Share | Load Factor | YoY Growth | Share Δ pp |
+|---|---|---|---|---|---|
+| Renfe | 2,042,504 | 59.6 % | 85.4 % | −15.3 % | −1.6 |
+| Iryo | 849,519 | 24.8 % | 74.4 % | −7.1 % | +1.6 |
+| Ouigo | 532,435 | 15.5 % | 92.1 % | −13.5 % | −0.1 |
+| Corridor | 3,424,458 | 100 % | 83.1 % | | |
+
+`Share Δ pp` in DAX uses unrounded shares, so it can differ from the table by ±0.1.
 
 ## Data notes for report readers
 
