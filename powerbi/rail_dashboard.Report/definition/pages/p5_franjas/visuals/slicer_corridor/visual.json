@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "slicer_corridor",
   "position": {
     "x": 1000,
@@ -28,6 +28,7 @@
               },
               "queryRef": "dim_corridor.corridor_key",
               "nativeQueryRef": "corridor_key",
+              "active": true,
               "displayName": "Corridor"
             }
           ]

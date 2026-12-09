@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "area_share",
   "position": {
     "x": 24,
@@ -28,26 +28,8 @@
               },
               "queryRef": "dim_date.quarter_start",
               "nativeQueryRef": "quarter_start",
+              "active": true,
               "displayName": "Quarter"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Market Share"
-                }
-              },
-              "queryRef": "_Measures.Market Share",
-              "nativeQueryRef": "Market Share",
-              "displayName": "Market share"
             }
           ]
         },
@@ -69,6 +51,25 @@
               "displayName": "Operator"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Market Share"
+                }
+              },
+              "queryRef": "_Measures.Market Share",
+              "nativeQueryRef": "Market Share",
+              "displayName": "Market share"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -86,8 +87,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

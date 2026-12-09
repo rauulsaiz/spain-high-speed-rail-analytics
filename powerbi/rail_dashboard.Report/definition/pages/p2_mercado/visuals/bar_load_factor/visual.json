@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "bar_load_factor",
   "position": {
     "x": 640,
@@ -28,6 +28,7 @@
               },
               "queryRef": "dim_operator.operator_name",
               "nativeQueryRef": "operator_name",
+              "active": true,
               "displayName": "Operator"
             }
           ]
@@ -67,8 +68,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

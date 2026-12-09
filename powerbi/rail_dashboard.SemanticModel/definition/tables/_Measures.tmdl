@@ -277,50 +277,43 @@ table _Measures
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000114
 
 	/// Renfe AVE Apr-Sep 2025 price index vs Renfe 2019 (= 100). As q7 index_vs_renfe_2019.
-	measure 'Price Index 2025 Renfe AVE' =
-			CALCULATE ( [Price Index 2025], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "RENFE_AVE" )
+	measure 'Price Index 2025 Renfe AVE' = CALCULATE ( [Price Index 2025], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "RENFE_AVE" )
 		formatString: 0
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000115
 
 	/// Iryo Apr-Sep 2025 price index vs Renfe 2019 (= 100). As q7 index_vs_renfe_2019.
-	measure 'Price Index 2025 Iryo' =
-			CALCULATE ( [Price Index 2025], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "IRYO" )
+	measure 'Price Index 2025 Iryo' = CALCULATE ( [Price Index 2025], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "IRYO" )
 		formatString: 0
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000116
 
 	/// Ouigo Apr-Sep 2025 price index vs Renfe 2019 (= 100). As q7 index_vs_renfe_2019.
-	measure 'Price Index 2025 Ouigo' =
-			CALCULATE ( [Price Index 2025], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "OUIGO" )
+	measure 'Price Index 2025 Ouigo' = CALCULATE ( [Price Index 2025], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "OUIGO" )
 		formatString: 0
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000117
 
 	/// Renfe AVE monthly CNMC price (EUR, VAT included). One line of the price chart.
-	measure 'Avg Price Renfe AVE' =
-			CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "RENFE_AVE" )
+	measure 'Avg Price Renfe AVE' = CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "RENFE_AVE" )
 		formatString: €#,0.00
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000118
 
 	/// Renfe AVLO monthly CNMC price (EUR, VAT included). One line of the price chart.
-	measure 'Avg Price Renfe AVLO' =
-			CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "RENFE_AVLO" )
+	measure 'Avg Price Renfe AVLO' = CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "RENFE_AVLO" )
 		formatString: €#,0.00
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000119
 
 	/// Iryo monthly CNMC price (EUR, VAT included). One line of the price chart.
-	measure 'Avg Price Iryo' =
-			CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "IRYO" )
+	measure 'Avg Price Iryo' = CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "IRYO" )
 		formatString: €#,0.00
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000120
 
 	/// Ouigo monthly CNMC price (EUR, VAT included). One line of the price chart.
-	measure 'Avg Price Ouigo' =
-			CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "OUIGO" )
+	measure 'Avg Price Ouigo' = CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "OUIGO" )
 		formatString: €#,0.00
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000121
@@ -345,15 +338,13 @@ table _Measures
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000122
 
 	/// Median Turista Promo price (EUR) by days-ahead bucket, Renfe 2019 direct AVE (rpt_booking_curve). Pre-computed median: blank unless exactly one corridor is selected.
-	measure 'Median Promo Price' =
-			IF ( HASONEVALUE ( dim_corridor[corridor_key] ), MAX ( rpt_booking_curve[median_promo_price_eur] ) )
+	measure 'Median Promo Price' = IF ( HASONEVALUE ( dim_corridor[corridor_key] ), MAX ( rpt_booking_curve[median_promo_price_eur] ) )
 		formatString: €#,0.00
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000123
 
 	/// Median of the cheapest offer of any class or fare per train and scrape day (EUR), Renfe 2019 direct AVE (rpt_booking_curve). Blank unless exactly one corridor is selected.
-	measure 'Median Cheapest Offer' =
-			IF ( HASONEVALUE ( dim_corridor[corridor_key] ), MAX ( rpt_booking_curve[median_cheapest_offer_eur] ) )
+	measure 'Median Cheapest Offer' = IF ( HASONEVALUE ( dim_corridor[corridor_key] ), MAX ( rpt_booking_curve[median_cheapest_offer_eur] ) )
 		formatString: €#,0.00
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000124

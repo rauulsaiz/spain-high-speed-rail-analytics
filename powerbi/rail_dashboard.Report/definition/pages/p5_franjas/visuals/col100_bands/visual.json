@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "col100_bands",
   "position": {
     "x": 24,
@@ -28,26 +28,8 @@
               },
               "queryRef": "rpt_supply_by_hour.time_band",
               "nativeQueryRef": "time_band",
+              "active": true,
               "displayName": "Time band"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Seat Share by Band"
-                }
-              },
-              "queryRef": "_Measures.Seat Share by Band",
-              "nativeQueryRef": "Seat Share by Band",
-              "displayName": "Share of seats"
             }
           ]
         },
@@ -69,6 +51,25 @@
               "displayName": "Operator"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Seat Share by Band"
+                }
+              },
+              "queryRef": "_Measures.Seat Share by Band",
+              "nativeQueryRef": "Seat Share by Band",
+              "displayName": "Share of seats"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -86,8 +87,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {
