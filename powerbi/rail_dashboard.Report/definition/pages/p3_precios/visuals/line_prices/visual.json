@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "line_prices",
   "position": {
     "x": 24,
@@ -28,8 +28,8 @@
               },
               "queryRef": "dim_date.month_start",
               "nativeQueryRef": "month_start",
-              "displayName": "Month",
-              "format": "yyyy"
+              "active": true,
+              "displayName": "Month"
             }
           ]
         },
@@ -128,8 +128,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {
@@ -386,6 +385,90 @@
           ]
         },
         "howCreated": "User"
+      },
+      {
+        "name": "a63e55bf87eca7940703",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_date"
+              }
+            },
+            "Property": "month_start"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "0bc3970eef3fef95f4f7",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Avg Price Renfe AVE"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "dd86eaa6dffd09fa3f46",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Avg Price Renfe AVLO"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "1525e670f61c9e5df221",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Avg Price Iryo"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "98211d134217832b0a9f",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Avg Price Ouigo"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "1af8e1847bfe4f9e180d",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Market Avg Price"
+          }
+        },
+        "type": "Advanced"
       }
     ]
   }
