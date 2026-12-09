@@ -143,7 +143,11 @@ The report is in PBIR format (`rail_dashboard.Report/definition/`): one folder p
 
 **Operator colours**, fixed per category in every visual with the operator on the axis or legend: Renfe / Renfe AVE #6A2C91 · Renfe AVLO #B38BD0 · Iryo #D0021B · Ouigo #0088CE · Others #9AA0A6. Charts that compare two measures per operator (2019 vs last 4 quarters, trains vs seats) colour the measures instead, in greys.
 
-The report is in English (it is aimed at recruiters); the model culture is `en-US`. Power BI Desktop draws decimal separators and month names with the viewer's Windows regional settings, so every value on the report is shown without decimals (`60%`, `92`, `€85`) and the monthly axis shows years only. The one value that needs a decimal, passengers in millions, is the text measure `Passengers LQ Label`, formatted in DAX with the `en-US` locale (`3.4M`).
+The report is in English (it is aimed at recruiters); the model culture is `en-US`.
+
+**Format locale.** Month names and decimal separators follow the report setting *Default format string locale*, not the model culture. It is set to **English (United States)** (File → Options and settings → Options → Current file → Regional settings) and saved in the project as `"locale": "en-US"` in `rail_dashboard.Report/definition/report.json`, so the report shows `Jan 2023` and `3.4M` on any computer. Left on *Auto*, it would follow the viewer's Windows settings (`ene 2023`, `56,4%` on a Spanish machine).
+
+Values on the report are shown without decimals (`60%`, `92`, `€85`). The one value that needs a decimal, passengers in millions, is the text measure `Passengers LQ Label`, formatted in DAX with an explicit `en-US` locale (`3.4M`).
 
 | Page | Visuals | Filters |
 |---|---|---|
