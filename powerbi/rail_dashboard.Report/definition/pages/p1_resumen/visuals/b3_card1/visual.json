@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "b3_card1",
   "position": {
-    "x": 872,
+    "x": 872.0,
     "y": 276,
     "z": 1150,
     "height": 210,
-    "width": 178,
+    "width": 178.0,
     "tabOrder": 150
   },
   "visual": {

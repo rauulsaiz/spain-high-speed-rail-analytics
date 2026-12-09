@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "card_1",
   "position": {
-    "x": 280,
+    "x": 280.0,
     "y": 72,
     "z": 1030,
     "height": 96,
@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Passengers LQ"
+                  "Property": "Passengers LQ Label"
                 }
               },
-              "queryRef": "_Measures.Passengers LQ",
-              "nativeQueryRef": "Passengers LQ",
+              "queryRef": "_Measures.Passengers LQ Label",
+              "nativeQueryRef": "Passengers LQ Label",
               "displayName": "Passengers, last quarter"
             }
           ]
@@ -53,20 +53,6 @@
                       "Value": "'#1F2933'"
                     }
                   }
-                }
-              }
-            },
-            "labelDisplayUnits": {
-              "expr": {
-                "Literal": {
-                  "Value": "1000000.0D"
-                }
-              }
-            },
-            "labelPrecision": {
-              "expr": {
-                "Literal": {
-                  "Value": "1L"
                 }
               }
             }

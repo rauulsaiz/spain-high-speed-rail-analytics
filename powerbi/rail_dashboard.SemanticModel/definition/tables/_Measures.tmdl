@@ -17,7 +17,7 @@ table _Measures
 			        dim_operator[level] = "company"
 			    )
 			)
-		formatString: 0.0%;-0.0%;0.0%
+		formatString: 0%;-0%;0%
 		displayFolder: Market
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000002
 
@@ -27,7 +27,7 @@ table _Measures
 			    SUM ( fact_corridor_quarter[passenger_km] ),
 			    SUM ( fact_corridor_quarter[seat_km] )
 			)
-		formatString: 0.0%;-0.0%;0.0%
+		formatString: 0%;-0%;0%
 		displayFolder: Market
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000003
 
@@ -39,7 +39,7 @@ table _Measures
 
 	/// Year-on-year growth in passengers: (Passengers - Passengers PY) / Passengers PY. Blank when there is no prior year.
 	measure 'YoY Growth' = DIVIDE ( [Passengers] - [Passengers PY], [Passengers PY] )
-		formatString: +0.0%;-0.0%;0.0%
+		formatString: +0%;-0%;0%
 		displayFolder: Market
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000005
 
@@ -49,7 +49,7 @@ table _Measures
 			VAR SharePY = CALCULATE ( [Market Share], DATEADD ( dim_date[date], -1, YEAR ) )
 			RETURN
 			    IF ( NOT ISBLANK ( SharePY ), ( ShareNow - SharePY ) * 100 )
-		formatString: +0.0" pp";-0.0" pp";0.0" pp"
+		formatString: +0" pp";-0" pp";0" pp"
 		displayFolder: Market
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000006
 
@@ -59,7 +59,7 @@ table _Measures
 			    SUM ( fact_price_month[avg_price_eur] ),
 			    COUNTROWS ( fact_price_month )
 			)
-		formatString: €#,0.00
+		formatString: €#,0
 		displayFolder: Pricing
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000007
 
@@ -69,13 +69,13 @@ table _Measures
 			    SUM ( fact_price_month_market[avg_price_eur] ),
 			    COUNTROWS ( fact_price_month_market )
 			)
-		formatString: €#,0.00
+		formatString: €#,0
 		displayFolder: Pricing
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000008
 
 	/// Apr-Sep price as an index of Renfe's 2019 AVE Promo price on the same route (2019 = 100), from rpt_price_vs_2019. Use with one route, operator and year in context; blank for Malaga and Alicante (no 2019 base).
 	measure 'Price Index vs 2019' = MAX ( rpt_price_vs_2019[price_index_2019_100] )
-		formatString: 0.0
+		formatString: 0
 		displayFolder: Pricing
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000009
 
@@ -87,7 +87,7 @@ table _Measures
 
 	/// Trains per day (average weekday, MERITS 2026 timetables).
 	measure 'Trains per Day' = SUM ( rpt_supply_by_hour[trains_per_day] )
-		formatString: #,0.0
+		formatString: #,0
 		displayFolder: Supply
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000011
 
@@ -106,7 +106,7 @@ table _Measures
 			        )
 			    )
 			)
-		formatString: 0.0%;-0.0%;0.0%
+		formatString: 0%;-0%;0%
 		displayFolder: Supply
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000012
 
@@ -196,7 +196,7 @@ table _Measures
 			        REMOVEFILTERS ( dim_operator ),
 			        dim_operator[operator_code] = "RENFE"
 			    )
-		formatString: 0.0%;-0.0%;0.0%
+		formatString: 0%;-0%;0%
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000108
 
@@ -210,7 +210,7 @@ table _Measures
 			        dim_date[date] = LQ,
 			        REMOVEFILTERS ( dim_operator )
 			    )
-		formatString: +0.0%;-0.0%;0.0%
+		formatString: +0%;-0%;0%
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000109
 
@@ -219,7 +219,7 @@ table _Measures
 			VAR LQ = [Last Quarter Start]
 			RETURN
 			    CALCULATE ( [Load Factor], REMOVEFILTERS ( dim_date ), dim_date[date] = LQ )
-		formatString: 0.0%;-0.0%;0.0%
+		formatString: 0%;-0%;0%
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000110
 
@@ -235,7 +235,7 @@ table _Measures
 			        REMOVEFILTERS ( dim_operator ),
 			        dim_operator[operator_code] = "OUIGO"
 			    )
-		formatString: 0.0%;-0.0%;0.0%
+		formatString: 0%;-0%;0%
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000111
 
@@ -247,7 +247,7 @@ table _Measures
 			    REMOVEFILTERS ( dim_operator ),
 			    dim_operator[operator_code] = "OUIGO"
 			)
-		formatString: 0.0%;-0.0%;0.0%
+		formatString: 0%;-0%;0%
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000112
 
@@ -266,13 +266,13 @@ table _Measures
 			        )
 			    )
 			)
-		formatString: 0.0%;-0.0%;0.0%
+		formatString: 0%;-0%;0%
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000113
 
 	/// Apr-Sep 2025 price index vs Renfe's 2019 AVE Promo price on the same route (2019 = 100), for the operator in context. Pre-computed in rpt_price_vs_2019; use with one route.
 	measure 'Price Index 2025' = CALCULATE ( [Price Index vs 2019], rpt_price_vs_2019[year] = 2025 )
-		formatString: 0.0
+		formatString: 0
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000114
 
@@ -296,25 +296,25 @@ table _Measures
 
 	/// Renfe AVE monthly CNMC price (EUR, VAT included). One line of the price chart.
 	measure 'Avg Price Renfe AVE' = CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "RENFE_AVE" )
-		formatString: €#,0.00
+		formatString: €#,0
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000118
 
 	/// Renfe AVLO monthly CNMC price (EUR, VAT included). One line of the price chart.
 	measure 'Avg Price Renfe AVLO' = CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "RENFE_AVLO" )
-		formatString: €#,0.00
+		formatString: €#,0
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000119
 
 	/// Iryo monthly CNMC price (EUR, VAT included). One line of the price chart.
 	measure 'Avg Price Iryo' = CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "IRYO" )
-		formatString: €#,0.00
+		formatString: €#,0
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000120
 
 	/// Ouigo monthly CNMC price (EUR, VAT included). One line of the price chart.
 	measure 'Avg Price Ouigo' = CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_operator ), dim_operator[operator_code] = "OUIGO" )
-		formatString: €#,0.00
+		formatString: €#,0
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000121
 
@@ -339,13 +339,13 @@ table _Measures
 
 	/// Median Turista Promo price (EUR) by days-ahead bucket, Renfe 2019 direct AVE (rpt_booking_curve). Pre-computed median: blank unless exactly one corridor is selected.
 	measure 'Median Promo Price' = IF ( HASONEVALUE ( dim_corridor[corridor_key] ), MAX ( rpt_booking_curve[median_promo_price_eur] ) )
-		formatString: €#,0.00
+		formatString: €#,0
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000123
 
 	/// Median of the cheapest offer of any class or fare per train and scrape day (EUR), Renfe 2019 direct AVE (rpt_booking_curve). Blank unless exactly one corridor is selected.
 	measure 'Median Cheapest Offer' = IF ( HASONEVALUE ( dim_corridor[corridor_key] ), MAX ( rpt_booking_curve[median_cheapest_offer_eur] ) )
-		formatString: €#,0.00
+		formatString: €#,0
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000124
 
@@ -391,6 +391,14 @@ table _Measures
 			    )
 		displayFolder: Dashboard
 		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000127
+
+	/// Passengers in the last quarter as text in millions with one decimal, e.g. "3.4M". Formatted in DAX with the en-US locale so it reads the same whatever the viewer's regional settings.
+	measure 'Passengers LQ Label' =
+			VAR P = [Passengers LQ]
+			RETURN
+			    IF ( NOT ISBLANK ( P ), FORMAT ( P / 1000000, "0.0", "en-US" ) & "M" )
+		displayFolder: Dashboard
+		lineageTag: 0b1e9a52-1c01-4f3a-9d10-000000000128
 
 	column Value
 		dataType: string

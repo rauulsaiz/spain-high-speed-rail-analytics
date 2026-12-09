@@ -143,12 +143,12 @@ The report is in PBIR format (`rail_dashboard.Report/definition/`): one folder p
 
 **Operator colours**, fixed per category in every visual with the operator on the axis or legend: Renfe / Renfe AVE #6A2C91 · Renfe AVLO #B38BD0 · Iryo #D0021B · Ouigo #0088CE · Others #9AA0A6. Charts that compare two measures per operator (2019 vs last 4 quarters, trains vs seats) colour the measures instead, in greys.
 
-The report is in English (it is aimed at recruiters); the model culture is `en-US`, so numbers render as `3.4M`, `59.6%`, `€91.00`.
+The report is in English (it is aimed at recruiters); the model culture is `en-US`. Power BI Desktop draws decimal separators and month names with the viewer's Windows regional settings, so every value on the report is shown without decimals (`60%`, `92`, `€85`) and the monthly axis shows years only. The one value that needs a decimal, passengers in millions, is the text measure `Passengers LQ Label`, formatted in DAX with the `en-US` locale (`3.4M`).
 
 | Page | Visuals | Filters |
 |---|---|---|
 | 1 · Executive summary | Question and answer; three findings, each a panel + heading + cards + note: market vs Renfe growth since 2019; 2025 price index of Renfe AVE, Iryo, Ouigo; Ouigo's share of seats from 20:00 and its load factor | Page filter MAD-BCN (hidden) |
-| 2 · Market | Corridor slicer; cards: passengers in the last quarter (`3.4M`), Renfe share in the last quarter, market vs 2019; stacked area of market share on a continuous date axis, 2018 onwards; columns 2019 vs last 4 quarters by operator; bars of load factor in the last quarter | Slicer on the 5 end-to-end routes |
+| 2 · Market | Corridor slicer; cards: passengers in the last quarter (`3.4M`, text measure), Renfe share in the last quarter, market vs 2019; stacked area of market share on a continuous date axis, 2018 onwards; columns 2019 vs last 4 quarters by operator; bars of load factor in the last quarter | Slicer on the 5 end-to-end routes |
 | 3 · Price war | Corridor slicer; monthly fare lines per brand + market average (dashed grey) since 2022; card with entry and exit dates (`Key Events`, from `bridge_operator_corridor_entry`); bars of the 2025 index vs Renfe 2019 with a constant line at 100 | MAD-BCN, MAD-SVQ, MAD-VLC (hidden page filter) |
 | 4 · How Renfe competed in 2019 | Corridor slicer; lines of median Promo fare vs median cheapest available offer by days before departure (31–60 → 0–1); columns of % of trains without Promo; note | MAD-BCN, MAD-SVQ, MAD-VLC |
 | 5 · Time bands | Corridor slicer; 100 % stacked columns of seat share by time band and operator (labels without decimals); columns of train share vs seat share ("Frequency is not capacity"); note | Slicer on the 5 end-to-end routes |
@@ -166,7 +166,7 @@ Every page has the sources footer. Every figure on page 1 comes from a measure; 
 | Passengers 2019 | Passengers in 2019 | |
 | Market Growth vs 2019 | `DIVIDE ( L4Q − 2019, 2019 )`, all operators | +62.1 % |
 | Renfe Growth vs 2019 | same, Renfe (company) | −3.3 % |
-| Passengers LQ | Passengers in the last quarter | 3,424,458 |
+| Passengers LQ / Passengers LQ Label | Passengers in the last quarter; the label is text in millions, `en-US` (`3.4M`) | 3,424,458 |
 | Renfe Share LQ | Market Share of Renfe in the last quarter | 59.6 % |
 | Market YoY LQ | YoY Growth of all operators in the last quarter | −13.1 % |
 | Load Factor LQ | Load Factor in the last quarter, per operator | Ouigo 92.1 % |

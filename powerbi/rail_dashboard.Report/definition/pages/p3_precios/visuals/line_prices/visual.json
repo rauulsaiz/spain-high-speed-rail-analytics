@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "line_prices",
   "position": {
     "x": 24,
@@ -28,8 +28,8 @@
               },
               "queryRef": "dim_date.month_start",
               "nativeQueryRef": "month_start",
-              "active": true,
-              "displayName": "Month"
+              "displayName": "Month",
+              "format": "yyyy"
             }
           ]
         },
@@ -128,7 +128,8 @@
             },
             "direction": "Ascending"
           }
-        ]
+        ],
+        "isDefaultSort": false
       }
     },
     "objects": {
